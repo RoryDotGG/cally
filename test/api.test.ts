@@ -133,10 +133,32 @@ describe("joining and answering", () => {
     },
   );
 
-  it("keeps joining characters in the stored name, because some emoji and scripts need them", async () => {
-    const { eventId } = await create({ hostName: "Ada 👩‍💻" });
-    expect((await view(eventId)).participants[0]?.name).toBe("Ada 👩‍💻");
-  });
+  it.each(["\u200b", "\u200d", "\u3164", "\u2800", "\u00ad", "\u202e", "\0", " \u200b\u2800 "])(
+    "rejects %j, which nobody can see, as a name or title",
+    async (blank) => {
+      const { eventId, token } = await create();
+      const path = `/api/events/${eventId}`;
+      const body = { name: blank, answers: {} };
+      const joined = await call("POST", `${path}/participants`, { body });
+      await expectError(joined, 400, "invalid", "name");
+      const renamed = await call("PUT", `${path}/participants/me`, { token, body });
+      await expectError(renamed, 400, "invalid", "name");
+      const edited = await call("PATCH", path, { token, body: { title: blank } });
+      await expectError(edited, 400, "invalid", "title");
+      const event = { title: blank, granularity: "day", dates: [D1], hostName: blank };
+      const created = await call("POST", "/api/events", { body: event });
+      await expectError(created, 400, "invalid", "title", "hostName");
+    },
+  );
+
+  it.each(["Ada 👩‍👩‍👧‍👦", "👩‍💻", "محمد", "می\u200cخواهم", "क्षितिज", "क्\u200dष"])(
+    "stores %s exactly as typed",
+    async (name) => {
+      const { eventId } = await create({ title: name, hostName: name });
+      const { event, participants } = await view(eventId);
+      expect([event.title, participants[0]?.name]).toEqual([name, name]);
+    },
+  );
 
   it("ignores repeated spaces when comparing names, and allows the name elsewhere", async () => {
     const { eventId } = await create({ hostName: "Mary Ann" });
