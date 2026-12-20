@@ -95,7 +95,7 @@ test("deleting asks first, then the link is dead for everyone", async ({ person 
     .getByRole("dialog")
     .getByRole("button", { name: /delete/i })
     .click();
-  await expect(page.getByRole("button", { name: "Delete event" })).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Event deleted");
   expect((await page.request.get(`/api/events/${host.eventId}`)).status()).toBe(404);
   const friend = await person();
   await friend.goto(`/e/${host.eventId}`);

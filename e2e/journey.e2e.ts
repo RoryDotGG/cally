@@ -74,8 +74,6 @@ test("a host and two friends settle on the date that suits everyone", async ({ p
     .first()
     .getByRole("button", { name: /make final/i })
     .click();
-  const dialog = host.getByRole("dialog");
-  if (await dialog.isVisible()) await dialog.getByRole("button", { name: /final/i }).click();
   for (const page of [host, ana, ben]) {
     if (page !== host) await page.reload();
     await expect(page.getByRole("region", { name: "Final date" })).toContainText(dayName(SUN));

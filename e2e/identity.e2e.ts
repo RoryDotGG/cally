@@ -85,7 +85,7 @@ test("with storage blocked the page works and says how to get back", async ({ pa
 
 test("an unknown event says so", async ({ page }) => {
   await page.goto("/e/doesnotexist");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This event is not here");
   await expect(page.getByLabel("Your name")).toBeHidden();
   await expect(page.getByRole("link").first()).toBeVisible();
 });
