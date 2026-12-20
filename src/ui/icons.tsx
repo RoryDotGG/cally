@@ -35,7 +35,8 @@ export const CrossIcon = () => (
 );
 export const AlertIcon = () => (
   <Icon>
-    <path d="M8 3v6M8 12.8v.2" />
+    <circle cx="8" cy="8" r="6.5" strokeWidth="1.5" />
+    <path d="M8 4.8v3.7M8 11.2v.01" />
   </Icon>
 );
 export const ChevronLeftIcon = () => (

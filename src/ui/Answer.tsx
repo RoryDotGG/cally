@@ -8,7 +8,7 @@ export const ANSWER_WORDS: Record<AnswerLook, string> = {
   free: "Free",
   maybe: "Maybe",
   busy: "Busy",
-  none: "No answer",
+  none: "Not answered",
 };
 
 export function AnswerGlyph({ answer }: { answer: AnswerLook }) {

@@ -14,10 +14,8 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
   const { label, hideLabel = false, options, value, onChange } = props;
   const name = useId();
   return (
-    <fieldset className="field">
-      <legend className={hideLabel ? "visually-hidden" : "field-label segmented-legend"}>
-        {label}
-      </legend>
+    <fieldset className="field" role="radiogroup">
+      <legend className={hideLabel ? "visually-hidden" : "field-label"}>{label}</legend>
       <div className="segmented">
         {options.map((option) => (
           <label className="segmented-option" key={option.value}>

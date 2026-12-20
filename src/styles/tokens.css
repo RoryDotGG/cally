@@ -17,6 +17,7 @@
   --maybe-light: #f4f4f4;
   --maybe-dark: #d0d0d0;
   --busy: #ececec;
+  --busy-line: #a3a3a3;
 
   /* How many people can come: 0 nobody, 5 everybody */
   --heat-0: #ffffff;

@@ -227,6 +227,12 @@ textarea.input {
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 
+/* A legend is not a grid item, so it carries its own gap. */
+legend.field-label {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
 /* Segmented control */
 .segmented {
   display: flex;
@@ -244,12 +250,8 @@ textarea.input {
 
 .segmented-option input {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
   opacity: 0;
-  cursor: pointer;
+  pointer-events: none;
 }
 
 .segmented-face {
@@ -268,6 +270,7 @@ textarea.input {
   text-align: center;
   user-select: none;
   -webkit-user-select: none;
+  cursor: pointer;
   transition: background-color var(--fast) ease;
 }
 
@@ -475,7 +478,7 @@ textarea.input {
 }
 
 .tile[data-look="busy"] {
-  border-color: var(--busy);
+  border-color: var(--busy-line);
   background: var(--busy);
   color: var(--text-secondary);
 }
@@ -597,6 +600,11 @@ textarea.input {
   background: none;
   cursor: pointer;
   touch-action: pan-y pinch-zoom;
+}
+
+.day:disabled {
+  color: var(--text-faint);
+  cursor: default;
 }
 
 .day .tile {

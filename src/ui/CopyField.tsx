@@ -5,7 +5,7 @@ import { KeyIcon, PeopleIcon } from "./icons.tsx";
 import { Card } from "./Surface.tsx";
 
 type CopyFieldProps = {
-  /** `group` is for friends and can be shared. `private` is masked and can only be copied. */
+  /** `group` is for friends and can be shared. `private` can only be copied. */
   kind: "group" | "private";
   label: string;
   description: string;
@@ -17,9 +17,7 @@ type CopyFieldProps = {
 export function CopyField({ kind, label, description, url, shareTitle = "" }: CopyFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
-  const [revealed, setRevealed] = useState(false);
   const canShare = kind === "group" && typeof navigator.share === "function";
-  const shown = kind === "private" && !revealed ? url.replace(/#key=.*/, "#key=••••••••") : url;
 
   async function copy() {
     setMessage("");
@@ -27,9 +25,8 @@ export function CopyField({ kind, label, description, url, shareTitle = "" }: Co
       await navigator.clipboard.writeText(url);
       setMessage(kind === "private" ? "Private link copied. Keep it to yourself." : "Link copied.");
     } catch {
-      setRevealed(true);
       setMessage("Your browser blocked copying. Select the link above and copy it.");
-      requestAnimationFrame(() => input.current?.select());
+      input.current?.select();
     }
   }
 
@@ -57,7 +54,7 @@ export function CopyField({ kind, label, description, url, shareTitle = "" }: Co
           ref={input}
           readOnly
           aria-label={label}
-          value={shown}
+          value={url}
           onFocus={(event) => event.currentTarget.select()}
         />
         {canShare && (
