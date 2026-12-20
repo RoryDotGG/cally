@@ -161,9 +161,14 @@ export function createEventStore(eventId: string) {
     const sent = state.draft;
     const lostConnection = state.problem?.code === "network";
     set({ problem: null });
+    let joined = false;
     let problem = await change(async ({ view, token }) => {
       const me = findMe(view);
-      if (!me || !token) return join(view, sent);
+      if (!me || !token) {
+        await join(view, sent);
+        joined = true;
+        return;
+      }
       const name = (sent.name ?? me.name).trim();
       const answers = applyChanges(me.answers, sent.changes);
       show(await api.saveMine(eventId, token, { name, answers }), token, "Saved.");
@@ -174,6 +179,8 @@ export function createEventStore(eventId: string) {
     }
     // Losing your place is explained by the notice, next to the answers it kept.
     set({ problem: problem?.code === "unauthorised" ? null : problem });
+    // Joining returns only a token, and others may have joined or the dates changed meanwhile.
+    if (joined) await refresh();
     return problem;
   }
 

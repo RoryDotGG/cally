@@ -107,7 +107,7 @@ export function PartsGrid({ dates, label, slot, onPaint, wholeDays }: PartsGridP
           <tr key={date}>
             <th scope="row">
               {wholeDays ? (
-                <button {...button(date)} aria-label={`${longDate(date)}, all day`}>
+                <button {...button(date)} aria-label={`${shortDate(date)}, all day`}>
                   <span className="tile">{shortDate(date)}</span>
                 </button>
               ) : (
