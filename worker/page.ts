@@ -38,12 +38,10 @@ export async function eventPage(c: Context<App>): Promise<Response> {
   // The html helper escapes every value.
   const tags = String(
     await html`<meta name="description" content="${description}" />
-      <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="Cally" />
       <meta property="og:title" content="${title}" />
       <meta property="og:description" content="${description}" />`,
   );
-  const replaced = ["description", "og:type", "og:site_name", "og:title", "og:description"]
+  const replaced = ["description", "og:title", "og:description"]
     .flatMap((name) => [`meta[name="${name}"]`, `meta[property="${name}"]`])
     .join(", ");
   return rewriter

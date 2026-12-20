@@ -4,7 +4,7 @@ import { Page } from "../ui/Surface.tsx";
 
 export function NotFoundPage() {
   useEffect(() => {
-    document.title = "Page not found | Cally";
+    document.title = "Page not found · Cally";
   }, []);
   return (
     <Page width="narrow">

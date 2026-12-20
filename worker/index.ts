@@ -15,6 +15,16 @@ app.use(async (c, next) => {
     return c.redirect(url.href, 308);
   }
   await next();
+  if (c.res.headers.get("Content-Type")?.startsWith("text/html")) {
+    // Link previews need an absolute image address, and this keeps it right on any domain.
+    c.res = new HTMLRewriter()
+      .on('meta[property="og:image"]', {
+        element(meta) {
+          meta.setAttribute("content", new URL(meta.getAttribute("content") ?? "", c.req.url).href);
+        },
+      })
+      .transform(c.res);
+  }
   c.res.headers.set("Strict-Transport-Security", "max-age=31536000");
   c.res.headers.set("Referrer-Policy", "no-referrer");
   c.res.headers.set("X-Content-Type-Options", "nosniff");
