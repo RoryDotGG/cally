@@ -1,6 +1,6 @@
 # Cally
 
-Find the date that works for everyone, without anyone signing up.
+Find the date that works for everyone, without anyone signing up. Use it at <https://cally.rory.gg>.
 
 You set up a loose plan with some possible dates and send one link to the group chat. Friends add a
 name and mark each date free, maybe or busy. Cally ranks the dates and names who would miss out. You
@@ -39,8 +39,10 @@ You need a Cloudflare account.
    npx wrangler d1 create cally
    ```
 
-2. Put the id it prints in `wrangler.jsonc`, as `database_id`. In the same file, change the rate
-   limit's `namespace_id` if another Worker in your account already uses `1001`.
+2. Change three things in `wrangler.jsonc`, which is set up for <https://cally.rory.gg>:
+   - `database_id`: the id printed in step 1.
+   - `routes`: your own domain on Cloudflare, or delete the line to get a `workers.dev` address.
+   - `namespace_id`: only if another Worker in your account already uses `1002` for a rate limit.
 
 3. Build, create the tables and deploy:
 

@@ -3,6 +3,8 @@
   "name": "cally",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  // The public site. For your own copy, use your domain, or delete this line for a workers.dev address.
+  "routes": [{ "pattern": "cally.rory.gg", "custom_domain": true }],
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
@@ -13,14 +15,14 @@
     {
       "binding": "DB",
       "database_name": "cally",
-      // Replace with the id printed by `wrangler d1 create cally` before deploying.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // This is the id for cally.rory.gg. For your own copy, use the one `wrangler d1 create cally` prints.
+      "database_id": "60d72594-250b-489a-8ae4-1012b6bb3794",
       "migrations_dir": "migrations",
     },
   ],
   "ratelimits": [
     // Per client IP, shared by every POST route.
-    { "name": "POST_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "POST_LIMITER", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
   ],
   // Invocation logs record request headers and links, which here are private. Errors are still logged.
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
