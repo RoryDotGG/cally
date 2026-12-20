@@ -53,9 +53,15 @@ async function hash(token: string): Promise<string> {
   return base64url(new Uint8Array(digest));
 }
 
-/** Names match whatever their case and spacing. */
+/** Names that look the same match: case, spacing and invisible characters do not count. */
 function nameKey(name: string): string {
-  return name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+  return name
+    .normalize("NFKC")
+    .replace(/[\s\u2800]+/g, " ") // U+2800 is a blank that Unicode does not class as a space.
+    .replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "")
+    .replace(/ +/g, " ")
+    .trim()
+    .toLowerCase();
 }
 
 export async function loadEvent(
