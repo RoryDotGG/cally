@@ -32,10 +32,15 @@ export function IdentityDialog({ eventId, choice, store }: IdentityDialogProps) 
         choice && (
           <>
             <Button id="keep-identity" variant="primary" onClick={store.keepIdentity}>
-              Continue as <bdi>{choice.me.name}</bdi>
+              {/* One flex item: the button puts a gap between several. */}
+              <span>
+                Continue as <bdi>{choice.me.name}</bdi>
+              </span>
             </Button>
             <Button onClick={store.switchIdentity}>
-              Switch to <bdi>{choice.them.name}</bdi>
+              <span>
+                Switch to <bdi>{choice.them.name}</bdi>
+              </span>
             </Button>
           </>
         )

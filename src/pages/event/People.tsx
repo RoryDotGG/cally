@@ -76,9 +76,9 @@ export function People({ view, slots, store }: PeopleProps) {
         onClose={() => setRemoving(null)}
         title={`Remove ${isolate(removing?.name ?? "")}?`}
         verb={
-          <>
+          <span>
             Remove <bdi>{removing?.name}</bdi>
-          </>
+          </span>
         }
         action={async () => (removing ? store.remove(removing) : null)}
         focusAfter="people"
