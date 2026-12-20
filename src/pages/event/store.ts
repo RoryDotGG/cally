@@ -5,25 +5,28 @@ import type {
   SlotKey,
   UpdateEventInput,
 } from "../../../shared/contract.ts";
+import { slotsFor } from "../../../shared/rank.ts";
 import * as api from "../../lib/api.ts";
 import { ApiError } from "../../lib/api.ts";
 import {
-  acceptToken,
+  adoptLinkToken,
+  dropLinkToken,
   forgetToken,
-  getToken,
-  rejectToken,
   saveToken,
   takeTokenFromAddress,
 } from "../../lib/identity.ts";
+import { shortDate, splitSlot } from "../../lib/dates.ts";
 import { applyChanges, type Draft, EMPTY_DRAFT, findMe, settle } from "./draft.ts";
+import { type Choice, type Fetched, fetchEvent, type Loaded } from "./load.ts";
+import { nameList } from "./verdict.ts";
 
 type Phase = "loading" | "failed" | "missing" | "deleted" | "ready";
-type Loaded = { view: EventView; token: string | null };
-
 export type EventState = {
   phase: Phase;
   /** Set once the event has loaded. */
   loaded: Loaded | null;
+  /** Waiting for the visitor to say who they are. Nothing changes until they do. */
+  choice: Choice | null;
   draft: Draft;
   busy: boolean;
   /** The last refresh failed, so other people's answers may be out of date. */
@@ -36,21 +39,18 @@ export type EventState = {
   problem: ApiError | null;
 };
 
-/** Load the event as the best identity this browser has, dropping any token the API rejects. */
-async function fetchEvent(eventId: string): Promise<Loaded & { rejected: boolean }> {
-  let rejected = false;
-  for (;;) {
-    const token = getToken(eventId);
-    const view = await api.getEvent(eventId, token);
-    if (token && view.me) acceptToken(eventId);
-    if (!token || view.me) return { view, token, rejected };
-    rejected = true;
-    if (!rejectToken(eventId, token)) return { view, token: null, rejected };
-  }
-}
-
 const LOST_PLACE =
   "You are no longer in this event. Your answers are still here: save them to join again.";
+
+/** Say which dates the host has taken away from under unsaved answers, if any. */
+function goneNotice(draft: Draft, view: EventView, before: SlotKey[]): string {
+  const offered = new Set(slotsFor(view.event));
+  const gone = before.filter((slot) => draft.changes[slot] && !offered.has(slot));
+  const dates = [...new Set(gone.map((slot) => shortDate(splitSlot(slot).date)))];
+  if (dates.length === 0) return "";
+  const which = dates.length === 1 ? "it" : "them";
+  return `The host has taken away ${nameList(dates)}, so your answer for ${which} was not saved.`;
+}
 
 const PERHAPS_YOU =
   "That name is taken. It may be you, if your first save got through before the connection dropped. " +
@@ -65,6 +65,7 @@ export function createEventStore(eventId: string) {
   let state: EventState = {
     phase: "loading",
     loaded: null,
+    choice: null,
     draft: EMPTY_DRAFT,
     busy: false,
     stale: false,
@@ -81,7 +82,7 @@ export function createEventStore(eventId: string) {
   /** Raised by every request and change, so a refresh that was overtaken is ignored. */
   let latest = 0;
 
-  function receive({ view, token, rejected }: Loaded & { rejected: boolean }) {
+  function receive({ view, token, rejected, choice }: Fetched) {
     const before = state.loaded && findMe(state.loaded.view);
     const me = findMe(view);
     let { draft, notice } = state;
@@ -91,6 +92,9 @@ export function createEventStore(eventId: string) {
         changes: applyChanges(before.answers, draft.changes),
       };
       notice = LOST_PLACE;
+    } else if (before && me && before.id !== me.id) {
+      // Switched in another tab. One person's unsaved answers are not the other's.
+      draft = EMPTY_DRAFT;
     } else if (rejected) {
       notice = me
         ? `That private link was not recognised. You are still here as ${me.name}.`
@@ -101,7 +105,9 @@ export function createEventStore(eventId: string) {
       draft = { ...draft, name: null };
       if (!rejected) notice = "";
     }
-    set({ phase: "ready", loaded: { view, token }, draft, notice, stale: false });
+    const gone = state.loaded && goneNotice(draft, view, slotsFor(state.loaded.view.event));
+    if (gone && notice !== LOST_PLACE) notice = gone;
+    set({ phase: "ready", loaded: { view, token }, choice, draft, notice, stale: false });
   }
 
   async function refresh(): Promise<void> {
@@ -161,6 +167,7 @@ export function createEventStore(eventId: string) {
     const sent = state.draft;
     const lostConnection = state.problem?.code === "network";
     set({ problem: null });
+    const offered = state.loaded ? slotsFor(state.loaded.view.event) : [];
     let joined = false;
     let problem = await change(async ({ view, token }) => {
       const me = findMe(view);
@@ -181,6 +188,10 @@ export function createEventStore(eventId: string) {
     set({ problem: problem?.code === "unauthorised" ? null : problem });
     // Joining returns only a token, and others may have joined or the dates changed meanwhile.
     if (joined) await refresh();
+    if (!problem && state.loaded) {
+      const notice = goneNotice(sent, state.loaded.view, offered);
+      if (notice) set({ notice });
+    }
     return problem;
   }
 
@@ -206,6 +217,20 @@ export function createEventStore(eventId: string) {
     /** A private link opened in a tab already on this page changes the hash and nothing else. */
     takeLink() {
       if (takeTokenFromAddress(eventId)) void refresh();
+    },
+    /** Carry on as the person this browser already knew. */
+    keepIdentity() {
+      if (!state.choice) return;
+      dropLinkToken(eventId);
+      set({ choice: null, status: `You are still ${state.choice.me.name}.` });
+    },
+    switchIdentity() {
+      if (!state.choice?.loaded.token) return;
+      const { loaded, them } = state.choice;
+      latest += 1;
+      adoptLinkToken(eventId, state.choice.loaded.token);
+      const status = `You are now ${them.name}.`;
+      set({ choice: null, loaded, draft: EMPTY_DRAFT, notice: "", problem: null, status });
     },
     setName(name: string) {
       set({ draft: { ...state.draft, name }, status: "" });

@@ -11,6 +11,7 @@ import { findMe, isDirty, VISITOR, withDraft } from "./event/draft.ts";
 import "./event/event.css";
 import { FinalDate } from "./event/FinalDate.tsx";
 import { HostControls } from "./event/HostControls.tsx";
+import { IdentityDialog } from "./event/IdentityDialog.tsx";
 import { MyAnswers } from "./event/MyAnswers.tsx";
 import { Overview } from "./event/Overview.tsx";
 import { People } from "./event/People.tsx";
@@ -184,6 +185,7 @@ function Ready({ eventId, state, store }: ReadyProps) {
           {token && me && <ShareSelf eventId={eventId} token={token} isHost={me.isHost} />}
           {me?.isHost && <HostControls event={event} store={store} />}
         </div>
+        <IdentityDialog eventId={eventId} choice={state.choice} store={store} />
         <Toast message={state.status} />
       </div>
     </Page>

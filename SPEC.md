@@ -25,8 +25,13 @@ the two disagree, stop and ask.
 - The group link is `/e/<eventId>`. The private link is `/e/<eventId>#key=<token>`. The token stays in
   the fragment so it never reaches server logs. On load the page stores the key and removes it from
   the address bar with `history.replaceState`, so a copied address is always the safe group link.
-- Opening a private link in a browser that already holds a different token for that event uses the
-  link's token. A token the API rejects is dropped and the visitor can join as normal.
+- Opening a private link in a browser that already holds a working token for a different person in
+  that event changes nothing until the visitor chooses. A dialog names both people: "Continue as
+  Hana" (the default, and what Escape does) drops the link's token, "Switch to Ana" drops the other.
+  It says that switching makes this browser forget Hana, and offers Hana's private link to copy.
+  Both tokens survive a reload while the question is open. If the browser's own token no longer
+  works, or both are the same person, the link's token is used without asking.
+- A token the API rejects is dropped and the visitor can join as normal.
 - Sharing must make the difference obvious: the group link is for friends, the private link is only
   for you.
 
