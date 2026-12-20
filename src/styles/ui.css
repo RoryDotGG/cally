@@ -666,6 +666,11 @@ legend.field-label {
   text-align: start;
 }
 
+/* The first month sits right under the weekday row, so the two read as one header. */
+.month-table tbody:first-of-type .month-title {
+  padding-top: var(--space-1);
+}
+
 .month-table td {
   height: 3rem;
   padding: 0;
