@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { EventView, Participant, SlotKey } from "../../../shared/contract.ts";
+import { Avatar } from "../../ui/Avatar.tsx";
 import { Button } from "../../ui/Button.tsx";
 import { Disclosure } from "../../ui/Disclosure.tsx";
 import { Badge } from "../../ui/Surface.tsx";
@@ -41,11 +42,14 @@ export function People({ view, slots, store }: PeopleProps) {
         render={(person) => (
           <li key={person.id}>
             <div className="person">
-              <p className="person-name">
-                <bdi>{person.name}</bdi> {person.isHost && <Badge>Host</Badge>}{" "}
-                {person === me && <Badge>You</Badge>}
-              </p>
-              {isWaiting(person) && <p className="field-hint">Has not answered yet</p>}
+              <Avatar seed={person.id} size={28} />
+              <div>
+                <p className="person-name">
+                  <bdi>{person.name}</bdi> {person.isHost && <Badge>Host</Badge>}{" "}
+                  {person === me && <Badge>You</Badge>}
+                </p>
+                {isWaiting(person) && <p className="field-hint">Has not answered yet</p>}
+              </div>
             </div>
             {me?.isHost && person !== me && (
               <Button variant="quiet" onClick={() => setRemoving(person)}>

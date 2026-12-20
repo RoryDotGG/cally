@@ -13,7 +13,7 @@ the two disagree, stop and ask.
 - One link per event. The group is whoever joins that link. There are no lasting groups.
 - No accounts, email addresses, cookies or analytics.
 - Answers are Free, Maybe or Busy.
-- Strictly monochrome design based on `docs/cal-design-reference.md`, adapted in `DESIGN.md`.
+- Warm design with colour-coded answers and a face per person, based on `docs/cal-design-reference.md` and adapted in `DESIGN.md`.
 
 ## People and private links
 

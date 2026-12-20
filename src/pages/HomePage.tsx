@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { Answer, Answers } from "../../shared/contract.ts";
 import { rankWindows } from "../../shared/rank.ts";
 import { longWindow } from "../lib/dates.ts";
+import { Avatar } from "../ui/Avatar.tsx";
 import { ANSWER_WORDS, AnswerGlyph, AnswerLegend, AnswerMark, nextAnswer } from "../ui/Answer.tsx";
 import { ButtonLink } from "../ui/Button.tsx";
 import { addDays, addMonths, monthOf, today } from "../ui/calendar.ts";
@@ -83,8 +84,9 @@ function Example() {
               const look = answers[best.slots[0] ?? ""] ?? "none";
               return (
                 <li key={id}>
-                  <AnswerMark answer={look} />
+                  <Avatar seed={id} size={24} />
                   {id}
+                  <AnswerMark answer={look} />
                   <span className="visually-hidden">: {ANSWER_WORDS[look].toLowerCase()}</span>
                 </li>
               );

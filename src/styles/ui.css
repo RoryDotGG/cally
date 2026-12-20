@@ -19,6 +19,10 @@
   max-width: 42.5rem;
 }
 
+.page[data-width="medium"] > * {
+  max-width: 64rem;
+}
+
 .page-header {
   display: flex;
   align-items: center;
@@ -97,14 +101,15 @@
   transform: scale(0.97);
 }
 
+/* Green is the one way forward on a page, the same green as "free". */
 .button[data-variant="primary"] {
-  background: var(--ink);
+  background: var(--free);
   color: var(--surface);
 }
 
 .button[data-variant="secondary"] {
   background: var(--surface);
-  border-color: #d0d0d0;
+  border-color: var(--line-soft);
 }
 
 .button[data-variant="quiet"] {
@@ -137,7 +142,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .button[data-variant="primary"]:not(:disabled):hover {
-    background: var(--ink-hover);
+    background: var(--free-hover);
   }
 
   .button[data-variant="secondary"]:not(:disabled):hover,
@@ -250,7 +255,7 @@ legend.field-label {
   gap: 2px;
   padding: 3px;
   border-radius: calc(var(--radius-control) + 3px);
-  background: #e5e5e5;
+  background: var(--line);
 }
 
 .segmented-option {
@@ -315,8 +320,8 @@ legend.field-label {
 .card[data-tone="final"] {
   --focus: #ffffff;
 
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--final);
+  background: var(--final);
   color: #ffffff;
 }
 
@@ -337,7 +342,7 @@ legend.field-label {
   gap: var(--space-1);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  background: #ececec;
+  background: var(--line);
   color: var(--text);
   font-size: var(--size-caption);
   font-weight: 500;
@@ -538,7 +543,12 @@ legend.field-label {
   height: var(--glyph-size);
 }
 
-.tile[data-look="selected"],
+.tile[data-look="selected"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
 .tile[data-look="free"] {
   border-color: var(--free);
   background: var(--free);
@@ -546,7 +556,7 @@ legend.field-label {
 }
 
 .tile[data-look="maybe"] {
-  border-color: var(--text-secondary);
+  border-color: var(--maybe-line);
   background: repeating-linear-gradient(
     135deg,
     var(--maybe-light) 0 3px,
@@ -558,11 +568,13 @@ legend.field-label {
 .tile[data-look="busy"] {
   border-color: var(--busy-line);
   background: var(--busy);
-  color: var(--text-secondary);
+  color: var(--busy-text);
 }
 
+/* A paper slot waiting to be filled in, so an unanswered calendar does not look like a wireframe. */
 .tile[data-look="none"] {
   border: 1px dashed var(--line-control);
+  background: var(--surface-muted);
 }
 
 .tile[data-heat="0"] {

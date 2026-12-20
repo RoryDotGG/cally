@@ -143,7 +143,7 @@ function Ready({ eventId, state, store }: ReadyProps) {
     </div>
   );
   return (
-    <Page headerAction={actions} width={isFinal ? "narrow" : "wide"}>
+    <Page headerAction={actions} width={isFinal ? "narrow" : "medium"}>
       <div className="event">
         <Details view={view} />
         <Notice>{state.notice}</Notice>
@@ -169,28 +169,29 @@ function Ready({ eventId, state, store }: ReadyProps) {
           </Notice>
         )}
         {shareFirst && <ShareGroup eventId={eventId} title={event.title} />}
-        <div className={isFinal ? undefined : "event-columns"}>
+        {/* On a wide screen the people sit under your answers, so the two columns end together. */}
+        <div className={isFinal ? "stack" : "event-columns"}>
           {!isFinal && <MyAnswers state={state} store={store} slots={slots} dirty={dirty} />}
-          <div className="stack">
-            <Notice tone="alert">{finalError}</Notice>
-            {!isFinal && (
+          {!isFinal && (
+            <div className="stack event-results">
+              <Notice tone="alert">{finalError}</Notice>
               <BestDates
                 ranked={ranked}
                 nameOf={nameOf}
                 unsaved={dirty}
                 onFinal={me?.isHost ? (slot) => void makeFinal(slot) : undefined}
               />
+            </div>
+          )}
+          <Card className="event-more">
+            {isFinal && (
+              <Disclosure summary={<strong>How the dates compared</strong>}>
+                <Ranking ranked={ranked} nameOf={nameOf} />
+              </Disclosure>
             )}
-            <Card className="event-more">
-              {isFinal && (
-                <Disclosure summary={<strong>How the dates compared</strong>}>
-                  <Ranking ranked={ranked} nameOf={nameOf} />
-                </Disclosure>
-              )}
-              <People view={view} slots={slots} store={store} />
-              {token && me && <ShareSelf eventId={eventId} token={token} isHost={me.isHost} />}
-            </Card>
-          </div>
+            <People view={view} slots={slots} store={store} />
+            {token && me && <ShareSelf eventId={eventId} token={token} isHost={me.isHost} />}
+          </Card>
         </div>
         <IdentityDialog eventId={eventId} choice={state.choice} store={store} />
         <Toast message={state.status} />

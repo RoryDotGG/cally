@@ -1,18 +1,22 @@
 # Cally design
 
 Cally helps friends find a date. Most people meet it once, on a phone, from a group chat, and want to
-be done in under a minute. The design starts from `docs/cal-design-reference.md`: black, white and
-greys, Cal Sans headings, Inter text, 12px cards, 8px controls, soft shadows. This file says what Cally
-keeps, what it changes and what it adds. Where the two differ, this file wins.
+be done in under a minute. The design starts from `docs/cal-design-reference.md`: Cal Sans headings,
+Inter text, 12px cards, 8px controls, soft shadows. Cally then warms it up: a cream page, one green
+that means "go", answers in green, amber and rose, and a face for every person. This file says what Cally keeps, what it changes
+and what it adds. Where the two differ, this file wins.
 
 Tokens are CSS custom properties in `src/styles/tokens.css`. Components are in `src/ui/`.
 
 ## Principles
 
 1. **The calendar is the picture.** It is the only strong shape on a page. No illustrations, gradients
-   or decorative icons compete with it.
-2. **Darker means more people can come.** This holds for one person's answer, for a whole group and for
-   the chosen date. Nothing else uses a large black area, except the one primary button.
+   or decorative icons compete with it. The one exception is people's faces, because a plan is about
+   who is coming.
+2. **Green means go, and colour means an answer.** Cally's one colour is the green of "free". It is
+   also the primary button, the day in the logo, the heat of a good date and the final card. Amber is
+   "not sure" and rose is "no". Everything else, faces included, is ink on paper, so a colour on a page
+   always says something about who can come.
 3. **Never shade alone.** Every state also has a glyph, a pattern, a border style or a word.
 4. **Unanswered is not busy.** Silence looks empty. Busy looks like an answer.
 5. **Say it once.** One calendar on a page, one list of dates, one way to each link. Before adding
@@ -23,19 +27,23 @@ Tokens are CSS custom properties in `src/styles/tokens.css`. Components are in `
 Text needs 4.5:1. Input edges, icons and other parts needed to understand a control need 3:1 (WCAG 2.2
 AA). Ratios are calculated with the WCAG formula and rounded to two decimals.
 
-| Token                          | Value                | Use                                  | Contrast                       |
-| ------------------------------ | -------------------- | ------------------------------------ | ------------------------------ |
-| `--ink`                        | `#000000`            | Headings, primary button, focus ring | 21 on white, 19.09 on muted    |
-| `--ink-hover`                  | `#292929`            | Primary button, hovered              | 14.55 with white text          |
-| `--text`                       | `#292929`            | Body text                            | 14.55 on white, 13.23 on muted |
-| `--text-secondary`             | `#595959`            | Hints, captions, legend              | 7.00 on white, 6.37 on muted   |
-| `--text-faint`                 | `#6b6b6b`            | Placeholders, days not on offer      | 5.33 on white, 4.85 on muted   |
-| `--line-control`               | `#858585`            | Input borders, unanswered border     | 3.69 on white, 3.35 on muted   |
-| `--line`                       | `#e5e5e5`            | Card edges, dividers                 | 1.26 on white: decoration only |
-| `--surface`, `--surface-muted` | `#ffffff`, `#f4f4f4` | Cards, page background               |                                |
-| Segmented control track        | `#e5e5e5`            | Behind the options                   | 11.55 with `--text`            |
+| Token                          | Value                | Use                              | Contrast                       |
+| ------------------------------ | -------------------- | -------------------------------- | ------------------------------ |
+| `--ink`                        | `#1c1917`            | Headings, focus ring             | 17.49 on white, 15.68 on muted |
+| `--free`, `--free-hover`       | `#1f7a45`, `#17613a` | Primary button, free tiles       | 5.35 and 7.48 with white text  |
+| `--text`                       | `#2e2a26`            | Body text                        | 14.23 on white, 12.76 on muted |
+| `--text-secondary`             | `#5e574f`            | Hints, captions, legend          | 7.11 on white, 6.38 on muted   |
+| `--text-faint`                 | `#6e665d`            | Placeholders, days not on offer  | 5.64 on white, 5.06 on muted   |
+| `--line-control`               | `#8a8178`            | Input borders, unanswered border | 3.82 on white, 3.43 on muted   |
+| `--line-soft`                  | `#d9d0c2`            | Secondary button edge            | Decoration only                |
+| `--line`                       | `#ebe4d8`            | Card edges, dividers, badges     | 1.26 on white: decoration only |
+| `--surface`, `--surface-muted` | `#ffffff`, `#f7f2e9` | Cards, cream page background     |                                |
+| Segmented control track        | `--line`             | Behind the options               | 11.27 with `--text`            |
 
-The selected segment has a 1px black border (16.67 against the track), because white on the track is
+The neutrals are warm (a little brown, never blue), so the page reads as paper. Pure grey and pure
+black are not used.
+
+The selected segment has a 1px ink border (13.84 against the track), because white on the track is
 too faint to show a choice. Disabled controls are exempt from WCAG contrast but still use
 `--text-faint`.
 
@@ -56,7 +64,10 @@ Light theme only. In forced colours mode the glyphs, dashed borders and words ca
 - Radius: 6px tiles, 8px controls, 12px cards, 100px badges.
 - Cards sit on the muted page with `--shadow-card`. Dialogs use `--shadow-raised`. Nothing else has a
   shadow, apart from the selected segment.
-- One column up to 768px. Forms are at most 680px wide, pages 1200px.
+- One column up to 768px. Forms are at most 680px wide, the event page 1024px and the home page 1200px.
+- On a wide screen the event page has two columns: your answers with the people under them, and Best
+  dates beside them. Best dates stays in view while the page scrolls, so the best date can be watched
+  while answering. On phones the order is answers, Best dates, people.
 - On phones the page gutter is 8px and card padding 16px. That is what lets seven 44px days fit across
   a 360px screen. Dialogs use the same two figures, because the edit form has a calendar in it.
 - Every control is at least 44px by 44px. Calendar cells touch, and the gap is drawn inside them, so a
@@ -72,7 +83,7 @@ Light theme only. In forced colours mode the glyphs, dashed borders and words ca
 
 ## Focus
 
-A 2px black ring with a 2px gap. Inside the black final card `--focus` becomes white. A focused tile
+A 2px ink ring with a 2px gap. Inside the green final card `--focus` becomes white. A focused tile
 also gets a white inner ring and sits above its neighbours. Never remove the ring without a replacement.
 
 ## Answers
@@ -80,15 +91,17 @@ also gets a white inner ring and sits above its neighbours. Never remove the rin
 Use `<AnswerMark>` next to a word, or a `.tile` with `data-look`. They look the same in the painting
 grid and the results.
 
-| State            | Fill             | Edge             | Glyph | Why it cannot be mistaken   | Contrast                         |
-| ---------------- | ---------------- | ---------------- | ----- | --------------------------- | -------------------------------- |
-| **Free**         | Solid `#1a1a1a`  | Solid, same      | Tick  | The only dark tile          | White on fill 17.40              |
-| **Maybe**        | Diagonal stripes | Solid `#595959`  | Tilde | The only patterned tile     | Black on the darker stripe 13.62 |
-| **Busy**         | Flat `#ececec`   | Solid `#a3a3a3`  | Cross | A filled tile with a cross  | `#595959` on fill 5.93           |
-| **Not answered** | White            | Dashed `#858585` | None  | The only dashed, empty tile | Text 14.55, edge 3.69            |
+| State            | Fill                                  | Edge             | Glyph | Why it cannot be mistaken   | Contrast                       |
+| ---------------- | ------------------------------------- | ---------------- | ----- | --------------------------- | ------------------------------ |
+| **Free**         | Solid green `#1f7a45`                 | Solid, same      | Tick  | The only dark, green tile   | White on fill 5.35             |
+| **Maybe**        | Amber stripes `#fde9b8` and `#f5d27a` | Solid `#9a6a00`  | Tilde | The only patterned tile     | Ink on the darker stripe 11.98 |
+| **Busy**         | Flat rose `#f9deda`                   | Solid `#c98b82`  | Cross | A rose tile with a cross    | `#8a3b32` on fill 5.99         |
+| **Not answered** | Paper `#f7f2e9`                       | Dashed `#8a8178` | None  | The only dashed, empty tile | Text 12.76, edge 3.43          |
 
-- The busy edge (2.52 on white) and fill do not reach 3:1. The cross is what identifies it.
-- A picked date in the setup calendar is solid black without a glyph. It means "on offer", not "free",
+- The busy edge (2.80 on white) and fill do not reach 3:1. The cross is what identifies it.
+- Green, amber and rose are not told apart by colour alone: red-green colour blindness is common. The
+  glyph, the stripes and the dashed edge do that work.
+- A picked date in the setup calendar is solid ink without a glyph. It means "on offer", not "free",
   and the two never share a screen. A day not picked has a light solid edge.
 - Days that cannot be used are plain faint numbers with no tile. Today is underlined.
 - In words, always "free", "maybe", "busy" and "not answered". Never "available", "no" or "pending".
@@ -112,12 +125,12 @@ Each date in the ranking starts with a tile such as "4/5": how many can come, ou
 
 | Step | Who can come      | Fill      | Text      | Contrast |
 | ---- | ----------------- | --------- | --------- | -------- |
-| 0    | Nobody            | `#ffffff` | `#595959` | 7.00     |
-| 1    | Under a quarter   | `#ececec` | `#000000` | 17.78    |
-| 2    | A quarter or more | `#d0d0d0` | `#000000` | 13.62    |
-| 3    | Half or more      | `#a3a3a3` | `#000000` | 8.33     |
-| 4    | Three quarters    | `#595959` | `#ffffff` | 7.00     |
-| 5    | Everyone          | `#000000` | `#ffffff` | 21       |
+| 0    | Nobody            | `#ffffff` | `#5e574f` | 7.11     |
+| 1    | Under a quarter   | `#e4f2e7` | `#1c1917` | 15.12    |
+| 2    | A quarter or more | `#bfe2c9` | `#1c1917` | 12.44    |
+| 3    | Half or more      | `#7cc493` | `#1c1917` | 8.47     |
+| 4    | Three quarters    | `#2a7d4f` | `#ffffff` | 5.07     |
+| 5    | Everyone          | `#14532d` | `#ffffff` | 9.11     |
 
 Steps 0 and 5 are exact: one missing person is never rounded up to everyone. Always print the count in
 the tile, because neighbouring steps are hard to tell apart on their own.
@@ -127,9 +140,24 @@ answered" beside 3/5 says who to talk to. Opening the row names everyone.
 
 ## The final date
 
-When the host decides, the date moves to the top in the inverted card (`<Card tone="final">`): black,
-white text, the date in Cal Sans at h1 size. It is the only black card in Cally and appears only once
-there is a decision.
+When the host decides, the date moves to the top in the inverted card (`<Card tone="final">`): deep
+green `--final` (`#14532d`, the same as heat step 5), white text at 9.11, the date in Cal Sans at h1
+size. It is the only filled card in Cally and appears only once there is a decision.
+
+## Faces
+
+Every person gets a face (`<Avatar seed={person.id}>`), from the Blocks pack of
+[Winkfold](https://winkfold.akoder.xyz) (`@winkfold/avatars`, MIT, artwork included). The seed is the
+participant id, so a person keeps one face within an event.
+
+- Faces go beside names: in "Who is in" (36px), in the names under a date (20px) and in the home
+  example (24px). They are `aria-hidden`; the name is always written next to them.
+- Fills are paper tones only (`#eadfcc`, `#e3d6bf`, `#f0e7d8`) with ink features. A face is a person,
+  not an answer, so it takes no colour. Faces differ by expression, not hue.
+- Square-ish (`shape="squircle"`) to match the day tiles. They move only on hover, and reduced motion
+  stops them.
+- The CSP has no inline styles, so `embedStyles={false}` is set and `styles/blocks.css` is bundled.
+  Import only the Blocks pack; the full package is several hundred kilobytes.
 
 ## Group link and private link
 
@@ -148,17 +176,18 @@ nobody meets it while looking for the other. Never offer the share sheet for the
 
 ## Components
 
-| Component                        | Notes                                                                                                                                                   |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`, `ButtonLink`           | One primary per view. `busy` keeps focus and ignores presses.                                                                                           |
-| Destructive button               | White with a black edge, black when hovered. The verb and a confirming dialog carry the warning, since there is no red. Never next to a primary button. |
-| `Field`, `TextInput`, `TextArea` | Visible label. Mark what is optional, not what is required. Errors sit under the control.                                                               |
-| `Segmented`                      | Two to four short choices. Native radio buttons.                                                                                                        |
-| `Card`, `Badge`, `Page`          |                                                                                                                                                         |
-| `Notice`                         | `polite` for news, `alert` for failures. Keep it mounted so it is announced.                                                                            |
-| `Disclosure`                     | Native `<details>`. One line that says what is inside, with the answer in it if it is short.                                                            |
-| `Dialog`                         | Native `<dialog>`. Put the way out first. It does not close on an outside tap, which could lose edits.                                                  |
-| `MonthGrid`, `useDragPaint`      | Weeks start on Monday. Several months make one calendar, cut to the weeks in use. The caller decides what a day looks like and says.                    |
+| Component                        | Notes                                                                                                                                                |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`, `ButtonLink`           | One primary per view, in `--free` green. `busy` keeps focus and ignores presses.                                                                     |
+| Destructive button               | White with an ink edge, ink when hovered. The verb and a confirming dialog carry the warning, since rose means busy. Never next to a primary button. |
+| `Field`, `TextInput`, `TextArea` | Visible label. Mark what is optional, not what is required. Errors sit under the control.                                                            |
+| `Segmented`                      | Two to four short choices. Native radio buttons.                                                                                                     |
+| `Card`, `Badge`, `Page`          |                                                                                                                                                      |
+| `Avatar`                         | A person's face. Always beside their written name. See Faces.                                                                                        |
+| `Notice`                         | `polite` for news, `alert` for failures. Keep it mounted so it is announced.                                                                         |
+| `Disclosure`                     | Native `<details>`. One line that says what is inside, with the answer in it if it is short.                                                         |
+| `Dialog`                         | Native `<dialog>`. Put the way out first. It does not close on an outside tap, which could lose edits.                                               |
+| `MonthGrid`, `useDragPaint`      | Weeks start on Monday. Several months make one calendar, cut to the weeks in use. The caller decides what a day looks like and says.                 |
 
 ## Words
 
@@ -171,19 +200,20 @@ nobody meets it while looking for the other. Never offer the share sheet for the
 
 ## Where Cally departs from the reference
 
-| Reference                               | Cally                                | Why                                                                 |
-| --------------------------------------- | ------------------------------------ | ------------------------------------------------------------------- |
-| `#898989` secondary text                | `#595959`                            | 3.50:1 on white fails AA. 7.00 passes AAA.                          |
-| `#898989` placeholders                  | `#6b6b6b`                            | The same failure.                                                   |
-| `#e0e0e0` input borders                 | `#858585`                            | 1.32:1 hides where an input is. Controls need 3:1.                  |
-| Soft grey focus shadow, outline removed | Solid 2px ring on everything         | The shadow is too faint for keyboard users.                         |
-| `#e5e7eb` borders                       | `#e5e5e5`                            | The original has a blue tint. Cally is strictly neutral.            |
-| White pages with grey sections          | Grey page with white cards           | Cally is nearly all working surface, as on Cal.com's booking pages. |
-| 14px inputs                             | 16px                                 | iOS zooms into anything smaller.                                    |
-| Selected dates in `#e0e0e0`             | Solid black                          | 1.32:1 does not show a choice.                                      |
-| Links with a bottom border              | Native underline                     | It copes with wrapped lines and forced colours.                     |
-| 24px phone gutter, 20px card padding    | 8px and 16px                         | Seven 44px days have to fit across 360px.                           |
-| 96px sections                           | 48px, and 96px only on the home page | Event pages are tools, read on phones.                              |
-| Gaps of 8px between targets             | Calendar cells touch                 | Gaps would break a drag. Each cell is still 44px.                   |
-| Breakpoints at 810px and 1200px         | 768px and 1024px                     | Cally has one or two columns and no menu to collapse.               |
-| Hamburger menu, testimonial cards       | None                                 | There is nothing to put in them.                                    |
+| Reference                               | Cally                                | Why                                                                  |
+| --------------------------------------- | ------------------------------------ | -------------------------------------------------------------------- |
+| `#898989` secondary text                | `#5e574f`                            | 3.50:1 on white fails AA. 7.11 passes AAA.                           |
+| `#898989` placeholders                  | `#6e665d`                            | The same failure.                                                    |
+| `#e0e0e0` input borders                 | `#8a8178`                            | 1.32:1 hides where an input is. Controls need 3:1.                   |
+| Soft grey focus shadow, outline removed | Solid 2px ring on everything         | The shadow is too faint for keyboard users.                          |
+| `#e5e7eb` borders                       | `#ebe4d8`                            | The original has a blue tint. Cally is warm, like paper.             |
+| Black, white and greys only             | Green, amber and rose answers        | The answers are the content, and colour makes them read at a glance. |
+| White pages with grey sections          | Grey page with white cards           | Cally is nearly all working surface, as on Cal.com's booking pages.  |
+| 14px inputs                             | 16px                                 | iOS zooms into anything smaller.                                     |
+| Selected dates in `#e0e0e0`             | Solid ink                            | 1.32:1 does not show a choice.                                       |
+| Links with a bottom border              | Native underline                     | It copes with wrapped lines and forced colours.                      |
+| 24px phone gutter, 20px card padding    | 8px and 16px                         | Seven 44px days have to fit across 360px.                            |
+| 96px sections                           | 48px, and 96px only on the home page | Event pages are tools, read on phones.                               |
+| Gaps of 8px between targets             | Calendar cells touch                 | Gaps would break a drag. Each cell is still 44px.                    |
+| Breakpoints at 810px and 1200px         | 768px and 1024px                     | Cally has one or two columns and no menu to collapse.                |
+| Hamburger menu, testimonial cards       | None                                 | There is nothing to put in them.                                     |
