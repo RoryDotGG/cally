@@ -278,8 +278,8 @@ describe("the host", () => {
     for (let round = 0; round < 5; round++) {
       await expectView(await call("PATCH", path, { token, body: { dates: [D1, D2] } }));
       await Promise.all([
-        call("PUT", `${path}/final`, { token, body: { slot: D1 } }),
         call("PATCH", path, { token, body: { dates: [D2] } }),
+        call("PUT", `${path}/final`, { token, body: { slot: D1 } }),
       ]);
       const { event } = await view(eventId);
       expect(event).toMatchObject({ dates: [D2], finalSlot: null });
