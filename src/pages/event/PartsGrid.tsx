@@ -9,7 +9,6 @@ type PartsGridProps = {
   label: string;
   slot: (key: SlotKey) => GridDay;
   onPaint: OnPaint;
-  wholeDays: boolean;
 };
 
 const STEPS: Record<string, readonly [rows: number, columns: number]> = {
@@ -20,16 +19,13 @@ const STEPS: Record<string, readonly [rows: number, columns: number]> = {
 };
 
 /** Days down the side, parts across the top. Behaves like MonthGrid: tap, drag, arrows, Shift. */
-export function PartsGrid({ dates, label, slot, onPaint, wholeDays }: PartsGridProps) {
+export function PartsGrid({ dates, label, slot, onPaint }: PartsGridProps) {
   const table = useRef<HTMLTableElement>(null);
   const keyPainting = useRef(false);
   const [active, setActive] = useState("");
   const drag = useDragPaint(onPaint);
 
-  const rowOf = (date: string) => [
-    ...(wholeDays ? [date] : []),
-    ...PARTS.map((part) => `${date}/${part}`),
-  ];
+  const rowOf = (date: string) => [date, ...PARTS.map((part) => `${date}/${part}`)];
   const rows = dates.map(rowOf);
   // One tab stop for the whole grid, which the host can remove from under us.
   const tabStop = rows.some((row) => row.includes(active)) ? active : rows[0]?.[0];
@@ -79,10 +75,9 @@ export function PartsGrid({ dates, label, slot, onPaint, wholeDays }: PartsGridP
       <td key={part}>
         <button
           {...button(key)}
-          aria-pressed={details.pressed}
           aria-label={`${longDate(date)} ${part}${details.label ? `, ${details.label}` : ""}`}
         >
-          <span className="tile" data-look={details.look} data-heat={details.heat}>
+          <span className="tile" data-look={details.look}>
             {details.children}
           </span>
         </button>
@@ -106,13 +101,9 @@ export function PartsGrid({ dates, label, slot, onPaint, wholeDays }: PartsGridP
         {dates.map((date) => (
           <tr key={date}>
             <th scope="row">
-              {wholeDays ? (
-                <button {...button(date)} aria-label={`${shortDate(date)}, all day`}>
-                  <span className="tile">{shortDate(date)}</span>
-                </button>
-              ) : (
-                shortDate(date)
-              )}
+              <button {...button(date)} aria-label={`${shortDate(date)}, all day`}>
+                <span className="tile">{shortDate(date)}</span>
+              </button>
             </th>
             {PARTS.map((part) => renderPart(date, part))}
           </tr>

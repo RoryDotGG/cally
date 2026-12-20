@@ -80,11 +80,11 @@ test("dragging paints every day it crosses", async ({ page, hasTouch }) => {
   await expectSlot(page, "unanswered", "2027-01-15");
 });
 
-test("set all, then clear one answer", async ({ page }) => {
+test("mark all, then clear one answer", async ({ page }) => {
   const host = await createEvent(page.request);
   await openAs(page, host);
   await choose(page, "Free");
-  await page.getByRole("button", { name: "Set all" }).click();
+  await page.getByRole("button", { name: "Mark all free" }).click();
   await choose(page, "Clear");
   await slot(page, SUN).click();
   await save(page);
@@ -186,7 +186,7 @@ test("a save still works when the host has just removed one of the dates", async
   await page.goto(`/e/${host.eventId}`);
   await page.getByLabel("Your name").fill("Ana");
   await choose(page, "Free");
-  await page.getByRole("button", { name: "Set all" }).click();
+  await page.getByRole("button", { name: "Mark all free" }).click();
   const patch = await page.request.patch(`/api/events/${host.eventId}`, {
     headers: { Authorization: `Bearer ${host.token}` },
     data: { dates: [SAT, SUN] },
@@ -219,4 +219,35 @@ test("a date made final mid-edit stops the save and explains why", async ({ page
   });
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("region", { name: "Final date" })).toContainText(dayName(SAT));
+});
+
+test("dates in several months are one calendar, cut to the weeks that matter", async ({ page }) => {
+  const host = await createEvent(page.request, { dates: [SAT, "2027-01-30", "2027-04-14"] });
+  await openAs(page, host);
+  await expect(page.getByRole("grid")).toHaveCount(1);
+  for (const month of ["January 2027", "April 2027"]) {
+    await expect(page.getByRole("grid").getByText(month)).toBeVisible();
+  }
+  await expect(page.getByRole("button", { name: dayName("2027-01-20") })).toBeVisible();
+  for (const unused of ["2027-01-01", "2027-02-10", "2027-04-01", "2027-04-25"]) {
+    await expect(page.getByRole("button", { name: dayName(unused) })).toHaveCount(0);
+  }
+  // The arrows carry on over the months in between, and Page Up comes back.
+  await slot(page, "2027-01-30").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(slot(page, "2027-04-14")).toBeFocused();
+  await page.keyboard.press("PageUp");
+  await expect(slot(page, SAT)).toBeFocused();
+});
+
+test("Save shows only while there is something to save, and keeps the focus", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await openAs(page, host);
+  const button = page.getByRole("button", { name: "Save" });
+  await expect(button).toHaveCount(0);
+  await slot(page, SAT).click();
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Your availability" })).toBeFocused();
 });

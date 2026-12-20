@@ -1,4 +1,4 @@
-import { alert, dayName, drag, expect, test, MON, NEXT_SAT, SAT, SUN } from "./app.ts";
+import { alert, dayName, drag, expect, test, unfold, MON, NEXT_SAT, SAT, SUN } from "./app.ts";
 import type { Page } from "@playwright/test";
 
 const pick = (page: Page, date: string) =>
@@ -43,6 +43,7 @@ test("dragging picks a run of days", async ({ page, hasTouch }) => {
 
 test("a length of several days needs that many days in a row", async ({ page }) => {
   await fill(page);
+  await unfold(page, "Place, details and length");
   await choose(page, "Rough length", "Days");
   await page.getByLabel("Number of days").fill("3");
   for (const date of [SAT, SUN, NEXT_SAT]) await pick(page, date).click();
@@ -77,4 +78,15 @@ test("pressing Create twice makes one event", async ({ page }) => {
   await page.getByRole("button", { name: "Create event" }).dblclick();
   await expect(page).toHaveURL(/\/e\//);
   expect(creates).toBe(1);
+});
+
+test("a mistake in the folded fields opens them and takes you there", async ({ page }) => {
+  await fill(page);
+  await pick(page, SAT).click();
+  await unfold(page, "Place, details and length");
+  await page.getByLabel("Place").fill("x".repeat(500));
+  await unfold(page, "Place, details and length");
+  await expect(page.getByLabel("Place")).toBeHidden();
+  await page.getByRole("button", { name: "Create event" }).click();
+  await expect(page.getByLabel("Place")).toBeFocused();
 });

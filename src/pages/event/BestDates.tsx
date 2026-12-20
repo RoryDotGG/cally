@@ -1,72 +1,87 @@
 import type { SlotKey } from "../../../shared/contract.ts";
 import type { RankedWindow } from "../../../shared/rank.ts";
 import { longWindow } from "../../lib/dates.ts";
+import { heatLevel } from "../../ui/Answer.tsx";
 import { Button } from "../../ui/Button.tsx";
-import { Badge, Card } from "../../ui/Surface.tsx";
-import { verdict } from "./verdict.ts";
+import { Disclosure } from "../../ui/Disclosure.tsx";
+import { Card } from "../../ui/Surface.tsx";
+import { exceptions, verdict } from "./verdict.ts";
 import { canCome, ShortList, total, Who } from "./Who.tsx";
 
-type BestDatesProps = {
+type RankingProps = {
   ranked: RankedWindow[];
   nameOf: (id: string) => string;
-  /** The host has decided, so there is no more to say about which date is closest. */
-  isFinal: boolean;
-  /** The ranking counts answers that have not been saved. */
-  unsaved: boolean;
   /** Given to the host while the event is open. */
   onFinal?: ((slot: SlotKey) => void) | undefined;
 };
 
-export function BestDates({ ranked, nameOf, isFinal, unsaved, onFinal }: BestDatesProps) {
+/** Every date, best first. A row says how many and who is missing; opening it names everyone. */
+export function Ranking({ ranked, nameOf, onFinal }: RankingProps) {
+  const anyAnswers = ranked.some((window) => window.unanswered.length < total(window));
   const renderWindow = (window: RankedWindow) => {
     const [slot = ""] = window.slots;
     const date = longWindow(window.slots);
-    const answered = window.unanswered.length < total(window);
-    const everyone = window.everyone && total(window) > 1;
+    const count = canCome(window);
     return (
-      <li key={slot} className="best-date">
-        <div className="best-date-head">
-          {answered && (
-            <span className="rank">
-              <span className="visually-hidden">Rank </span>
-              {window.rank}
-            </span>
-          )}
-          <div className="best-date-title">
-            <h3>{date}</h3>
-            {everyone ? (
-              <Badge solid>Everyone can come</Badge>
-            ) : (
-              <p className="field-hint">
-                {answered ? `${canCome(window)} of ${total(window)} can come` : "No answers yet"}
-              </p>
-            )}
-          </div>
+      <li key={slot}>
+        <Disclosure
+          open={anyAnswers && window === ranked[0]}
+          summary={
+            <>
+              <span className="tile count-tile" data-heat={heatLevel(count, total(window))}>
+                <span aria-hidden="true">
+                  {count}/{total(window)}
+                </span>
+              </span>
+              <span className="best-date-title">
+                <strong>{date}</strong>
+                <span className="visually-hidden">
+                  , {count} of {total(window)} can come.{" "}
+                </span>
+                <span className="best-date-hint">{exceptions(window, nameOf)}</span>
+              </span>
+            </>
+          }
+        >
+          <Who window={window} nameOf={nameOf} />
           {onFinal && (
-            <Button onClick={() => onFinal(slot)}>
-              Make final<span className="visually-hidden">: {date}</span>
-            </Button>
+            <div>
+              <Button onClick={() => onFinal(slot)}>
+                Make final<span className="visually-hidden">: {date}</span>
+              </Button>
+            </div>
           )}
-        </div>
-        {answered && <Who window={window} nameOf={nameOf} />}
+        </Disclosure>
       </li>
     );
   };
-
+  // Before anyone answers the order means nothing, so the list stays folded.
   return (
-    <Card as="section" aria-labelledby="best-dates" className="stack best-dates">
+    <ShortList
+      key={String(anyAnswers)}
+      items={ranked}
+      limit={anyAnswers ? 5 : 0}
+      noun="dates"
+      render={renderWindow}
+      className="rows"
+    />
+  );
+}
+
+type BestDatesProps = RankingProps & {
+  /** The ranking counts answers that have not been saved. */
+  unsaved: boolean;
+};
+
+export function BestDates({ unsaved, ...ranking }: BestDatesProps) {
+  return (
+    <Card as="section" aria-labelledby="best-dates" className="stack">
       <h2 id="best-dates" tabIndex={-1}>
         Best dates
       </h2>
-      {!isFinal && <p>{verdict(ranked, nameOf)}</p>}
+      <p>{verdict(ranking.ranked)}</p>
       {unsaved && <p className="field-hint">Counts answers you have not saved yet.</p>}
-      <ShortList
-        items={ranked}
-        limit={5}
-        noun="dates"
-        render={renderWindow}
-        className="best-dates-list"
-      />
+      <Ranking {...ranking} />
     </Card>
   );
 }

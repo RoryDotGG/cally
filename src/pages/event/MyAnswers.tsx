@@ -1,7 +1,5 @@
 import { type KeyboardEvent, type SubmitEvent, useEffect, useRef, useState } from "react";
 import { type Answer, LIMITS, participantName, type SlotKey } from "../../../shared/contract.ts";
-import type { RankedWindow } from "../../../shared/rank.ts";
-import { shortWindow } from "../../lib/dates.ts";
 import { ANSWER_WORDS, AnswerGlyph, AnswerMark } from "../../ui/Answer.tsx";
 import { Button } from "../../ui/Button.tsx";
 import { Field, TextInput } from "../../ui/Field.tsx";
@@ -10,7 +8,6 @@ import { Card, Notice } from "../../ui/Surface.tsx";
 import { applyChanges, findMe } from "./draft.ts";
 import { SlotGrid, slotsOf } from "./SlotGrid.tsx";
 import type { EventState, EventStore } from "./store.ts";
-import { canCome, total } from "./Who.tsx";
 
 type Brush = Answer | "clear";
 
@@ -26,10 +23,9 @@ type MyAnswersProps = {
   store: EventStore;
   slots: SlotKey[];
   dirty: boolean;
-  best: RankedWindow | undefined;
 };
 
-export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) {
+export function MyAnswers({ state, store, slots, dirty }: MyAnswersProps) {
   const { draft, problem, busy } = state;
   const { view } = state.loaded;
   const { event } = view;
@@ -37,6 +33,7 @@ export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) 
   const [brush, setBrush] = useState<Brush>("free");
   const [missingName, setMissingName] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   const name = draft.name ?? me?.name ?? "";
   const answers = applyChanges(me?.answers ?? {}, draft.changes);
@@ -63,20 +60,24 @@ export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) 
     grid?.querySelector<HTMLElement>('[data-paint][tabindex="0"]')?.focus();
   }
 
-  function handleSubmit(submit: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(submit: SubmitEvent<HTMLFormElement>) {
     submit.preventDefault();
     if (!participantName.safeParse(name).success) {
       setMissingName(true);
       nameInput.current?.focus();
       return;
     }
-    void store.save();
+    const unsaved = await store.save();
+    // The Save button goes once there is nothing to save, and must not take the focus with it.
+    if (!unsaved && document.activeElement === document.body) {
+      heading.current?.focus({ preventScroll: true });
+    }
   }
 
   return (
     <Card as="section" aria-labelledby="my-answers">
-      <form className="stack" onSubmit={handleSubmit} noValidate>
-        <h2 id="my-answers" tabIndex={-1}>
+      <form className="stack" onSubmit={(submit) => void handleSubmit(submit)} noValidate>
+        <h2 id="my-answers" tabIndex={-1} ref={heading}>
           {me ? "Your availability" : "When can you make it?"}
         </h2>
         <Field label="Your name" error={nameError}>
@@ -104,13 +105,14 @@ export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) 
                 ? "Tap or drag sideways over the times. Tap a day to set all of it."
                 : "Tap days, or drag sideways over several."}
             </p>
-            <Button onClick={() => store.paint(slots, value)}>Set all</Button>
+            <Button onClick={() => store.paint(slots, value)}>
+              {value ? `Mark all ${value}` : "Clear all"}
+            </Button>
           </div>
         </div>
         <SlotGrid
           event={event}
           label="Your availability"
-          wholeDays
           onPaint={(key) => store.paint(slotsOf(event, key), value)}
           slot={(key) => {
             const look = answers[key] ?? "none";
@@ -121,28 +123,21 @@ export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) 
             };
           }}
         />
-        <div className="save-bar" data-pinned={dirty || undefined}>
+        <div
+          className="save-bar"
+          data-pinned={dirty || undefined}
+          data-joined={me ? true : undefined}
+        >
           <div className="save-bar-inner">
             <Notice tone="alert">{problem && !aboutName && problem.message}</Notice>
-            <div className="save-bar-row">
-              <div className="save-bar-text">
+            {(dirty || !me) && (
+              <div className="save-bar-row">
                 {dirty && <p className="save-bar-state">Unsaved changes</p>}
-                {me && !dirty && (
-                  <p className="field-hint">
-                    To change this from another device, keep{" "}
-                    <a href="#share-self">your private link</a>.
-                  </p>
-                )}
-                {dirty && best && canCome(best) > 0 && (
-                  <p className="field-hint">
-                    Best so far: {shortWindow(best.slots)}, {canCome(best)} of {total(best)}
-                  </p>
-                )}
+                <Button type="submit" variant="primary" busy={busy}>
+                  Save
+                </Button>
               </div>
-              <Button type="submit" variant="primary" busy={busy}>
-                Save
-              </Button>
-            </div>
+            )}
           </div>
         </div>
       </form>

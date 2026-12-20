@@ -69,7 +69,7 @@ export function ShortList<T>({ items, limit, noun, render, className }: ShortLis
       <ol className={className}>{(all ? items : items.slice(0, limit)).map(render)}</ol>
       {items.length > limit && (
         <Button variant="quiet" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? `Show the first ${limit}` : `Show all ${items.length} ${noun}`}
+          {all ? "Show fewer" : `Show all ${items.length} ${noun}`}
         </Button>
       )}
     </>

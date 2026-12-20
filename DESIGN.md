@@ -15,6 +15,8 @@ Tokens are CSS custom properties in `src/styles/tokens.css`. Components are in `
    the chosen date. Nothing else uses a large black area, except the one primary button.
 3. **Never shade alone.** Every state also has a glyph, a pattern, a border style or a word.
 4. **Unanswered is not busy.** Silence looks empty. Busy looks like an answer.
+5. **Say it once.** One calendar on a page, one list of dates, one way to each link. Before adding
+   something, look for where the page already says it. Fold away what most people will not need.
 
 ## Colour
 
@@ -76,7 +78,7 @@ also gets a white inner ring and sits above its neighbours. Never remove the rin
 ## Answers
 
 Use `<AnswerMark>` next to a word, or a `.tile` with `data-look`. They look the same in the painting
-grid, the results and the legend.
+grid and the results.
 
 | State            | Fill             | Edge             | Glyph | Why it cannot be mistaken   | Contrast                         |
 | ---------------- | ---------------- | ---------------- | ----- | --------------------------- | -------------------------------- |
@@ -103,7 +105,8 @@ and columns for the day, morning, afternoon and evening.
 
 ## Results
 
-`heatLevel(canCome, total)` gives a step for `data-heat`. "Can come" is free plus maybe.
+Each date in the ranking starts with a tile such as "4/5": how many can come, out of everyone.
+`heatLevel(canCome, total)` gives its shade for `data-heat`. "Can come" is free plus maybe.
 
 | Step | Who can come      | Fill      | Text      | Contrast |
 | ---- | ----------------- | --------- | --------- | -------- |
@@ -117,7 +120,8 @@ and columns for the day, morning, afternoon and evening.
 Steps 0 and 5 are exact: one missing person is never rounded up to everyone. Always print the count in
 the tile, because neighbouring steps are hard to tell apart on their own.
 
-Name people rather than only counting them. "Everyone but Tom" helps a group more than "83%".
+Name people rather than only counting them, and name the exceptions first: "Ben busy, Tom not
+answered" beside 3/5 says who to talk to. Opening the row names everyone.
 
 ## The final date
 
@@ -137,7 +141,8 @@ Sending the wrong one gives away someone's place, so they differ in more than th
 | Action  | Share or copy, primary    | Copy only, secondary                 |
 | Says    | Send this to your friends | Only for you, and what it gives away |
 
-Put the group link first. Never offer the share sheet for the private link.
+The group link is one press in the header. The private link is folded under "Use another device", so
+nobody meets it while looking for the other. Never offer the share sheet for the private link.
 
 ## Components
 
@@ -147,10 +152,11 @@ Put the group link first. Never offer the share sheet for the private link.
 | Destructive button               | White with a black edge, black when hovered. The verb and a confirming dialog carry the warning, since there is no red. Never next to a primary button. |
 | `Field`, `TextInput`, `TextArea` | Visible label. Mark what is optional, not what is required. Errors sit under the control.                                                               |
 | `Segmented`                      | Two to four short choices. Native radio buttons.                                                                                                        |
-| `Card`, `Badge`, `Page`          | `Badge solid` for at most one thing per list.                                                                                                           |
+| `Card`, `Badge`, `Page`          |                                                                                                                                                         |
 | `Notice`                         | `polite` for news, `alert` for failures. Keep it mounted so it is announced.                                                                            |
+| `Disclosure`                     | Native `<details>`. One line that says what is inside, with the answer in it if it is short.                                                            |
 | `Dialog`                         | Native `<dialog>`. Put the way out first. It does not close on an outside tap, which could lose edits.                                                  |
-| `MonthGrid`, `useDragPaint`      | Weeks start on Monday. The caller decides what a day looks like and says.                                                                               |
+| `MonthGrid`, `useDragPaint`      | Weeks start on Monday. Several months make one calendar, cut to the weeks in use. The caller decides what a day looks like and says.                    |
 
 ## Words
 

@@ -7,6 +7,7 @@ import {
   join,
   openAs,
   test,
+  unfold,
   NEXT_SAT,
   SAT,
   SUN,
@@ -67,13 +68,17 @@ for (const granularity of ["day", "parts"] as const) {
     await expectNoSidewaysScroll(page);
     await openAs(page, host);
     await expect(page.getByRole("button", { name: "Edit event" })).toBeVisible();
+    for (const line of ["Who is in", "Use another device"]) await unfold(page, line);
     await expectAccessible(page);
+    await expectNoSidewaysScroll(page);
   });
 }
 
 test("host dialogs pass axe", async ({ page }) => {
   await openAs(page, await busyEvent(page, "day"));
+  await unfold(page, "Who is in");
   for (const name of ["Edit event", "Remove Ana", "Delete event"]) {
+    if (name === "Delete event") await page.getByRole("button", { name: "Edit event" }).click();
     await page.getByRole("button", { name }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expectAccessible(page);

@@ -39,6 +39,8 @@ the two disagree, stop and ask.
 
 - Host's name, title, optional description, optional place, optional rough length, whole days or day
   parts (morning, afternoon, evening), and the dates on offer.
+- The name, the dates and who is asking come first. Place, details and length are optional and
+  folded, and open by themselves if one has a mistake.
 - Dates are picked on a month calendar: tap a day, or drag across several. Past days are disabled in
   the browser. The server does not reject past dates, because it cannot know the visitor's time zone.
 - Length is "Not sure yet", a number of hours, or a number of days (a weekend away is 2 days).
@@ -50,12 +52,19 @@ the two disagree, stop and ask.
 ## Event page (`/e/<eventId>`)
 
 - Anyone with the link sees the details, who has joined, everyone's answers and the ranked dates.
+- Each thing is in one place. There is one calendar, for your own answers, and one ranked list, for
+  everyone's. A row in the list gives the date, how many can come and who is missing; opening it names
+  everyone. The best date starts open. Before anyone answers, the list is folded away.
+- The header has the group link, and Edit event for the host. While the host is the only one here, the
+  group link is shown in full above the calendar instead.
+- Who is in and the private link are folded lines under the list. They matter to few people, rarely.
 - A visitor with no token types a name, marks their availability and saves. One save does both.
 - Painting: choose Free, Maybe or Busy, then tap or drag over slots. With day parts, tapping the day
   itself sets all three parts. There is a way to set every slot at once and to clear an answer.
   Everything also works with a keyboard and a screen reader.
 - An unanswered slot is shown as unanswered, never as Busy.
-- Returning participants can change their name and answers, or leave the event.
+- Returning participants can change their name and answers, or leave the event. Once they have
+  joined, Save shows only while there is something to save.
 - Names are unique within an event, ignoring case and surrounding or repeated spaces.
 - Unsaved changes survive a failed save and are clearly marked as unsaved. The page refreshes other
   people's answers when it regains focus, without discarding unsaved changes.
@@ -64,8 +73,8 @@ the two disagree, stop and ask.
   `window.confirm`.
 - Granularity cannot change after creation. Removing a date hides its answers; adding it back brings
   them back. If an edit removes the final window, the event reopens.
-- When a date is final, it leads the page for everyone. Answers stay visible but cannot be changed
-  until the host reopens the event.
+- When a date is final, it leads the page for everyone and the calendar goes. The ranked list folds
+  away under it: answers stay visible but cannot be changed until the host reopens the event.
 
 ## Ranking (`shared/rank.ts`)
 

@@ -8,7 +8,7 @@ import { rememberCreated } from "../lib/identity.ts";
 import { Button } from "../ui/Button.tsx";
 import { Field, TextInput } from "../ui/Field.tsx";
 import { Card, Notice, Page } from "../ui/Surface.tsx";
-import { checkEvent } from "./new/checkEvent.ts";
+import { checkEvent, focusFirstError } from "./new/checkEvent.ts";
 import { EventFields } from "./new/EventFields.tsx";
 import type { EventFieldsValue } from "./new/EventFields.tsx";
 
@@ -19,8 +19,6 @@ const EMPTY: EventFieldsValue = {
   duration: null,
   dates: [],
 };
-
-const FIRST_INVALID = '[aria-invalid="true"], [data-invalid] [data-paint][tabindex="0"]';
 
 export function NewEventPage() {
   const form = useRef<HTMLFormElement>(null);
@@ -43,8 +41,6 @@ export function NewEventPage() {
     return () => window.removeEventListener("pageshow", wake);
   }, []);
 
-  const focusFirstError = () => form.current?.querySelector<HTMLElement>(FIRST_INVALID)?.focus();
-
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
@@ -53,7 +49,7 @@ export function NewEventPage() {
       setFailure(null);
     });
     if (Object.keys(problems).length > 0) {
-      focusFirstError();
+      focusFirstError(form.current);
       return;
     }
     setBusy(true);
@@ -66,7 +62,7 @@ export function NewEventPage() {
         setBusy(false);
         setFailure(error);
       });
-      focusFirstError();
+      focusFirstError(form.current);
     }
   }
 

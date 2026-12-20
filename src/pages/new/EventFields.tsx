@@ -1,6 +1,8 @@
+import { useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { LIMITS } from "../../../shared/contract.ts";
 import type { Duration, EventDetails, Granularity } from "../../../shared/contract.ts";
+import { Disclosure } from "../../ui/Disclosure.tsx";
 import { Field, TextArea, TextInput } from "../../ui/Field.tsx";
 import { Segmented } from "../../ui/Segmented.tsx";
 import { lengthProblem } from "./checkEvent.ts";
@@ -48,6 +50,11 @@ export function EventFields(props: EventFieldsProps) {
   const clash = lengthProblem(value, granularity)["duration"];
   if (clash) errors["duration"] = clash;
 
+  const hiddenError = Boolean(errors["location"] ?? errors["description"] ?? errors["duration"]);
+  const [showMore, setShowMore] = useState(
+    Boolean(value.location || value.description || duration),
+  );
+
   const set = (change: Partial<EventFieldsValue>) => onChange((old) => ({ ...old, ...change }));
 
   return (
@@ -64,51 +71,6 @@ export function EventFields(props: EventFieldsProps) {
           />
         )}
       </Field>
-      <Field label="Place" optional error={errors["location"]}>
-        {(control) => (
-          <TextInput
-            {...control}
-            autoComplete="off"
-            value={value.location}
-            onChange={(event) => set({ location: event.target.value })}
-          />
-        )}
-      </Field>
-      <Field label="Details" optional error={errors["description"]}>
-        {(control) => (
-          <TextArea
-            {...control}
-            rows={3}
-            value={value.description}
-            onChange={(event) => set({ description: event.target.value })}
-          />
-        )}
-      </Field>
-      <Segmented
-        label="Rough length"
-        options={LENGTHS}
-        value={duration?.unit ?? "none"}
-        onChange={(unit) => set({ duration: STARTING_LENGTH[unit] })}
-      />
-      {duration && (
-        <Field label={`Number of ${duration.unit}`} error={errors["duration"]}>
-          {(control) => (
-            <TextInput
-              {...control}
-              className="input-number"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={LIMITS[duration.unit]}
-              // An emptied box is held as 0, which the contract rejects.
-              value={duration.value || ""}
-              onChange={(event) =>
-                set({ duration: { unit: duration.unit, value: Number(event.target.value) } })
-              }
-            />
-          )}
-        </Field>
-      )}
       {onGranularityChange && (
         <Segmented
           label="Ask about"
@@ -122,6 +84,63 @@ export function EventFields(props: EventFieldsProps) {
         onChange={(update) => onChange((old) => ({ ...old, dates: update(old.dates) }))}
         error={errors["dates"]}
       />
+      <Disclosure
+        open={showMore || hiddenError}
+        onToggle={setShowMore}
+        summary={
+          <span>
+            Place, details and length <span className="field-optional">(optional)</span>
+          </span>
+        }
+      >
+        <div className="form-stack">
+          <Field label="Place" error={errors["location"]}>
+            {(control) => (
+              <TextInput
+                {...control}
+                autoComplete="off"
+                value={value.location}
+                onChange={(event) => set({ location: event.target.value })}
+              />
+            )}
+          </Field>
+          <Field label="Details" error={errors["description"]}>
+            {(control) => (
+              <TextArea
+                {...control}
+                rows={3}
+                value={value.description}
+                onChange={(event) => set({ description: event.target.value })}
+              />
+            )}
+          </Field>
+          <Segmented
+            label="Rough length"
+            options={LENGTHS}
+            value={duration?.unit ?? "none"}
+            onChange={(unit) => set({ duration: STARTING_LENGTH[unit] })}
+          />
+          {duration && (
+            <Field label={`Number of ${duration.unit}`} error={errors["duration"]}>
+              {(control) => (
+                <TextInput
+                  {...control}
+                  className="input-number"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={LIMITS[duration.unit]}
+                  // An emptied box is held as 0, which the contract rejects.
+                  value={duration.value || ""}
+                  onChange={(event) =>
+                    set({ duration: { unit: duration.unit, value: Number(event.target.value) } })
+                  }
+                />
+              )}
+            </Field>
+          )}
+        </div>
+      </Disclosure>
     </>
   );
 }
