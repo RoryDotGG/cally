@@ -122,7 +122,7 @@ export function createEventStore(eventId: string) {
   /** Run one change at a time. Resolves to the error for the caller to show, or null. */
   async function change(action: (loaded: Loaded) => Promise<void>): Promise<ApiError | null> {
     const { loaded } = state;
-    if (!loaded || state.busy) return null;
+    if (!loaded || state.busy) return new ApiError("internal", "Still saving. Try again shortly.");
     latest += 1;
     set({ busy: true, status: "" });
     try {
@@ -156,6 +156,8 @@ export function createEventStore(eventId: string) {
   }
 
   async function save(): Promise<ApiError | null> {
+    // A double tap: the first one will report back.
+    if (state.busy) return null;
     const sent = state.draft;
     const lostConnection = state.problem?.code === "network";
     set({ problem: null });
@@ -168,7 +170,7 @@ export function createEventStore(eventId: string) {
       set({ draft: settle(state.draft, sent) });
     });
     if (lostConnection && problem?.code === "name_taken") {
-      problem = new ApiError("name_taken", PERHAPS_YOU, problem.fields);
+      problem = new ApiError("name_taken", PERHAPS_YOU, { name: PERHAPS_YOU });
     }
     // Losing your place is explained by the notice, next to the answers it kept.
     set({ problem: problem?.code === "unauthorised" ? null : problem });
@@ -194,9 +196,9 @@ export function createEventStore(eventId: string) {
       set({ phase: "loading", problem: null });
       return refresh();
     },
+    /** A private link opened in a tab already on this page changes the hash and nothing else. */
     takeLink() {
-      takeTokenFromAddress(eventId);
-      return refresh();
+      if (takeTokenFromAddress(eventId)) void refresh();
     },
     setName(name: string) {
       set({ draft: { ...state.draft, name }, status: "" });
@@ -205,9 +207,6 @@ export function createEventStore(eventId: string) {
       const changes = { ...state.draft.changes };
       for (const slot of slots) changes[slot] = value;
       set({ draft: { ...state.draft, changes }, status: "" });
-    },
-    discard() {
-      set({ draft: EMPTY_DRAFT, problem: null, status: "Changes discarded." });
     },
     save,
     update: (input: UpdateEventInput) =>
