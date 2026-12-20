@@ -64,6 +64,15 @@ npm run e2e     # the whole app in a browser; first run: npx playwright install 
 
 `npm run format` fixes formatting.
 
+## How changes reach cally.rory.gg
+
+Every pull request runs the checks above, with the browser tests against the production build. Merging
+to `main` runs them again, then waits for approval. Once approved, GitHub Actions applies any new
+migrations, deploys, and checks that the live site serves the new build and can read its database.
+
+- Migrations run before the new code, so each one must also work with the version already live.
+- To go back to the previous version, run `npx wrangler rollback`. It does not undo migrations.
+
 ## How it fits together
 
 | Path            | What is there                                            |
