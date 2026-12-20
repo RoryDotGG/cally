@@ -131,6 +131,9 @@ export async function save(page: Page) {
   await expect(page.getByText("Unsaved changes")).toBeHidden();
 }
 
+/** The page keeps empty alert regions ready, so look for one that says something. */
+export const alert = (page: Page) => page.getByRole("alert").filter({ hasText: /\S/ });
+
 export const bestDates = (page: Page) =>
   page.getByRole("region", { name: "Best dates" }).getByRole("listitem");
 
@@ -163,6 +166,10 @@ export async function drag(page: Page, from: string, to: string, find = slot, to
 }
 
 export async function expectAccessible(page: Page) {
+  // Text that is still fading in has not reached its real contrast yet.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== "running"),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
