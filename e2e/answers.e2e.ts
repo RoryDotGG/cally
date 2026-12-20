@@ -122,7 +122,7 @@ test("joining, painting and saving works with the keyboard alone", async ({
   await expectSlot(page, "maybe", SUN);
   await tabTo(page.getByRole("button", { name: "Save" }));
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("status").filter({ hasText: /saved/i })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved\./ })).toBeVisible();
   const { participants } = await view(page.request, host.eventId);
   expect(participants[1]).toMatchObject({
     name: "Ana",

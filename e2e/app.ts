@@ -127,7 +127,7 @@ export async function choose(page: Page, choice: "Free" | "Maybe" | "Busy" | "Cl
 
 export async function save(page: Page) {
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("status").filter({ hasText: /saved/i })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved\./ })).toBeVisible();
   await expect(page.getByText("Unsaved changes")).toBeHidden();
 }
 
