@@ -1,7 +1,9 @@
+import type { Page } from "@playwright/test";
 import {
   bearer,
   createEvent,
   expect,
+  expectAccessible,
   expectSlot,
   join,
   openAs,
@@ -49,13 +51,51 @@ test("a private link moves you to another device and leaves the address bar", as
   await expect(laptop.getByLabel("Your name")).toHaveValue("Ana");
 });
 
-test("a private link wins over whoever this browser was before", async ({ page }) => {
-  const host = await createEvent(page.request);
-  const ana = await join(page.request, host.eventId, "Ana");
-  await openAs(page, ana);
-  await page.goto("/");
-  await openAs(page, host);
-  await expect(page.getByLabel("Your name")).toHaveValue("Hana");
+test.describe("a friend's private link opened in the host's browser", () => {
+  const opened = async (page: Page) => {
+    const host = await createEvent(page.request);
+    const ana = await join(page.request, host.eventId, "Ana");
+    await openAs(page, host);
+    await page.goto("/");
+    await page.goto(`/e/${ana.eventId}#key=${ana.token}`);
+    const question = page.getByRole("dialog", { name: "Who are you here?" });
+    await expect(question).toBeVisible();
+    expect(page.url()).not.toContain("key");
+    return { host, question };
+  };
+  const isHost = async (page: Page) => {
+    await expect(page.getByLabel("Your name")).toHaveValue("Hana");
+    await expect(page.getByRole("button", { name: "Edit event" })).toBeVisible();
+  };
+
+  test("asks, and Escape keeps the host", async ({ page }) => {
+    const { question } = await opened(page);
+    await expectAccessible(page);
+    await page.keyboard.press("Escape");
+    await expect(question).toBeHidden();
+    await isHost(page);
+    await page.reload();
+    await isHost(page);
+    await expect(question).toBeHidden();
+  });
+
+  test("asks again after a reload, and Continue keeps the host", async ({ page }) => {
+    const { question } = await opened(page);
+    await page.reload();
+    await question.getByRole("button", { name: "Continue as Hana" }).click();
+    await isHost(page);
+  });
+
+  test("offers the host's own link before switching", async ({ page }) => {
+    const { host, question } = await opened(page);
+    const link = await question.getByLabel("Hana's private link").inputValue();
+    expect(link).toContain(`#key=${host.token}`);
+    await question.getByRole("button", { name: "Switch to Ana" }).click();
+    await expect(page.getByLabel("Your name")).toHaveValue("Ana");
+    await expect(page.getByRole("button", { name: "Edit event" })).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByLabel("Your name")).toHaveValue("Ana");
+  });
 });
 
 test("a rejected key is dropped and the visitor can join", async ({ page }) => {
