@@ -6,7 +6,7 @@ import { PartsGrid } from "./PartsGrid.tsx";
 
 type SlotGridProps = {
   event: Pick<EventDetails, "dates" | "granularity">;
-  /** What the grid is for, such as "Your availability". */
+  /** What the grid is for, such as "Your answers". */
   label: string;
   slot: (key: SlotKey) => GridDay;
   /** In a grid of day parts the key is a bare date when the whole day was chosen. */

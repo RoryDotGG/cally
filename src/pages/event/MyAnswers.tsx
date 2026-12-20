@@ -84,7 +84,7 @@ export function MyAnswers({ state, store, slots, dirty }: MyAnswersProps) {
     <Card as="section" aria-labelledby="my-answers">
       <form className="stack" onSubmit={(submit) => void handleSubmit(submit)} noValidate>
         <h2 id="my-answers" tabIndex={-1} ref={heading}>
-          {me ? "Your availability" : "When can you make it?"}
+          {me ? "Your answers" : "When can you make it?"}
         </h2>
         <Field label="Your name" error={nameError}>
           {(control) => (
@@ -121,7 +121,7 @@ export function MyAnswers({ state, store, slots, dirty }: MyAnswersProps) {
         </p>
         <SlotGrid
           event={event}
-          label="Your availability"
+          label="Your answers"
           onPaint={paint}
           slot={(key) => {
             const look = answers[key] ?? "none";

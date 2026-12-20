@@ -281,5 +281,5 @@ test("Save shows only while there is something to save, and keeps the focus", as
   await button.focus();
   await page.keyboard.press("Enter");
   await expect(button).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Your availability" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Your answers" })).toBeFocused();
 });

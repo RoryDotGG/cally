@@ -31,7 +31,7 @@
 }
 
 .picked-dates p {
-  padding-top: 0.7rem;
+  padding-top: var(--space-3);
 }
 
 .picked-dates strong {
