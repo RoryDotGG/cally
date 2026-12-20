@@ -118,15 +118,24 @@ describe("joining and answering", () => {
     });
   });
 
-  it.each(["ada", "  ADA  ", "Ａｄａ"])("treats %j as the name Ada", async (name) => {
-    const { eventId } = await create();
-    const path = `/api/events/${eventId}/participants`;
-    const body = { name, answers: {} };
-    await expectError(await call("POST", path, { body }), 409, "name_taken", "name");
-    const { token } = await join(eventId, "Zoe");
-    const renamed = await call("PUT", `${path}/me`, { token, body });
-    await expectError(renamed, 409, "name_taken", "name");
-    expect((await view(eventId)).participants.map((p) => p.name)).toEqual(["Ada", "Zoe"]);
+  const lookalikes = ["Ada\u200b", "A\u200dda", "Ad\u00ada", "\u200fAda", "\u2800Ada", "A\0da"];
+  it.each(["ada", "  ADA  ", "Ａｄａ", ...lookalikes])(
+    "treats %j as the name Ada",
+    async (name) => {
+      const { eventId } = await create();
+      const path = `/api/events/${eventId}/participants`;
+      const body = { name, answers: {} };
+      await expectError(await call("POST", path, { body }), 409, "name_taken", "name");
+      const { token } = await join(eventId, "Zoe");
+      const renamed = await call("PUT", `${path}/me`, { token, body });
+      await expectError(renamed, 409, "name_taken", "name");
+      expect((await view(eventId)).participants.map((p) => p.name)).toEqual(["Ada", "Zoe"]);
+    },
+  );
+
+  it("keeps joining characters in the stored name, because some emoji and scripts need them", async () => {
+    const { eventId } = await create({ hostName: "Ada 👩‍💻" });
+    expect((await view(eventId)).participants[0]?.name).toBe("Ada 👩‍💻");
   });
 
   it("ignores repeated spaces when comparing names, and allows the name elsewhere", async () => {
@@ -389,6 +398,7 @@ describe("errors", () => {
     );
     const limited = responses.find((response) => response.status === 429);
     if (!limited) throw new Error("The limit never tripped");
+    expect(limited.headers.get("Retry-After")).toBe("60");
     await expectError(limited, 429, "rate_limited");
     await expectError(await call("GET", "/api/events/nope", { ip }), 404, "not_found");
     await create();
