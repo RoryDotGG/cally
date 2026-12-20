@@ -45,7 +45,10 @@ export type Duration = z.infer<typeof duration>;
 export const granularity = z.enum(["day", "parts"]);
 export type Granularity = z.infer<typeof granularity>;
 
-const title = z.string().trim().min(1).max(LIMITS.title);
+/** Something a person can see: not only spaces, control, invisible or Braille blank characters. */
+const visible = /[^\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/u;
+
+const title = z.string().trim().min(1).max(LIMITS.title).regex(visible, "Needs some visible text");
 const description = z.string().trim().max(LIMITS.description);
 const location = z.string().trim().max(LIMITS.location);
 const dates = z
@@ -54,7 +57,12 @@ const dates = z
   .max(LIMITS.dates)
   .transform((d) => [...new Set(d)].sort());
 
-export const participantName = z.string().trim().min(1).max(LIMITS.name);
+export const participantName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(LIMITS.name)
+  .regex(visible, "Needs some visible text");
 
 export const createEventInput = z.object({
   title,

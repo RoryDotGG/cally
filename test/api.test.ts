@@ -118,16 +118,47 @@ describe("joining and answering", () => {
     });
   });
 
-  it.each(["ada", "  ADA  ", "Ａｄａ"])("treats %j as the name Ada", async (name) => {
-    const { eventId } = await create();
-    const path = `/api/events/${eventId}/participants`;
-    const body = { name, answers: {} };
-    await expectError(await call("POST", path, { body }), 409, "name_taken", "name");
-    const { token } = await join(eventId, "Zoe");
-    const renamed = await call("PUT", `${path}/me`, { token, body });
-    await expectError(renamed, 409, "name_taken", "name");
-    expect((await view(eventId)).participants.map((p) => p.name)).toEqual(["Ada", "Zoe"]);
-  });
+  const lookalikes = ["Ada\u200b", "A\u200dda", "Ad\u00ada", "\u200fAda", "\u2800Ada", "A\0da"];
+  it.each(["ada", "  ADA  ", "Ａｄａ", ...lookalikes])(
+    "treats %j as the name Ada",
+    async (name) => {
+      const { eventId } = await create();
+      const path = `/api/events/${eventId}/participants`;
+      const body = { name, answers: {} };
+      await expectError(await call("POST", path, { body }), 409, "name_taken", "name");
+      const { token } = await join(eventId, "Zoe");
+      const renamed = await call("PUT", `${path}/me`, { token, body });
+      await expectError(renamed, 409, "name_taken", "name");
+      expect((await view(eventId)).participants.map((p) => p.name)).toEqual(["Ada", "Zoe"]);
+    },
+  );
+
+  it.each(["\u200b", "\u200d", "\u3164", "\u2800", "\u00ad", "\u202e", "\0", " \u200b\u2800 "])(
+    "rejects %j, which nobody can see, as a name or title",
+    async (blank) => {
+      const { eventId, token } = await create();
+      const path = `/api/events/${eventId}`;
+      const body = { name: blank, answers: {} };
+      const joined = await call("POST", `${path}/participants`, { body });
+      await expectError(joined, 400, "invalid", "name");
+      const renamed = await call("PUT", `${path}/participants/me`, { token, body });
+      await expectError(renamed, 400, "invalid", "name");
+      const edited = await call("PATCH", path, { token, body: { title: blank } });
+      await expectError(edited, 400, "invalid", "title");
+      const event = { title: blank, granularity: "day", dates: [D1], hostName: blank };
+      const created = await call("POST", "/api/events", { body: event });
+      await expectError(created, 400, "invalid", "title", "hostName");
+    },
+  );
+
+  it.each(["Ada 👩‍👩‍👧‍👦", "👩‍💻", "محمد", "می\u200cخواهم", "क्षितिज", "क्\u200dष"])(
+    "stores %s exactly as typed",
+    async (name) => {
+      const { eventId } = await create({ title: name, hostName: name });
+      const { event, participants } = await view(eventId);
+      expect([event.title, participants[0]?.name]).toEqual([name, name]);
+    },
+  );
 
   it("ignores repeated spaces when comparing names, and allows the name elsewhere", async () => {
     const { eventId } = await create({ hostName: "Mary Ann" });
@@ -389,6 +420,7 @@ describe("errors", () => {
     );
     const limited = responses.find((response) => response.status === 429);
     if (!limited) throw new Error("The limit never tripped");
+    expect(limited.headers.get("Retry-After")).toBe("60");
     await expectError(limited, 429, "rate_limited");
     await expectError(await call("GET", "/api/events/nope", { ip }), 404, "not_found");
     await create();

@@ -100,7 +100,10 @@ api.use(async (c, next) => {
 api.on("POST", "*", async (c, next) => {
   const key = c.req.header("CF-Connecting-IP") ?? "unknown";
   const { success } = await c.env.POST_LIMITER.limit({ key });
-  if (!success) throw new ApiError("rate_limited", "Too many requests. Try again in a minute.");
+  if (!success) {
+    c.header("Retry-After", "60");
+    throw new ApiError("rate_limited", "Too many requests. Try again in a minute.");
+  }
   await next();
 });
 
