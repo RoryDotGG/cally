@@ -44,7 +44,7 @@ export function windowsFor(event: Offer): SlotKey[][] {
   if (event.granularity !== "day") return [];
   return event.dates
     .map((_, start) => event.dates.slice(start, start + days))
-    .filter(([first, ...rest]) => first && rest.at(-1) === addDays(first, days - 1));
+    .filter((run) => run.length === days && run[0] && run.at(-1) === addDays(run[0], days - 1));
 }
 
 function stateFor(participant: Pick<Participant, "answers">, slots: SlotKey[]): State {
