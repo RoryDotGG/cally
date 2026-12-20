@@ -1,0 +1,198 @@
+import {
+  bestDates,
+  choose,
+  createEvent,
+  dayName,
+  drag,
+  expect,
+  expectSlot,
+  join,
+  openAs,
+  save,
+  slot,
+  test,
+  view,
+  MON,
+  NEXT_SAT,
+  NEXT_SUN,
+  SAT,
+  SUN,
+} from "./app.ts";
+
+const FIVE = [SAT, SUN, MON, NEXT_SAT, NEXT_SUN];
+
+test("day parts: one tap on the day sets all three, then one part is changed", async ({ page }) => {
+  const host = await createEvent(page.request, { granularity: "parts", dates: [SAT, SUN] });
+  await page.goto(`/e/${host.eventId}`);
+  await page.getByLabel("Your name").fill("Ana");
+  await choose(page, "Free");
+  await page.getByRole("button", { name: `${dayName(SAT)}, all day` }).click();
+  await choose(page, "Busy");
+  await slot(page, SAT, "afternoon").click();
+  await expectSlot(page, "free", SAT, "morning");
+  await expectSlot(page, "busy", SAT, "afternoon");
+  await expectSlot(page, "free", SAT, "evening");
+  await expectSlot(page, "unanswered", SUN, "morning");
+  await save(page);
+  const { participants } = await view(page.request, host.eventId);
+  expect(participants.find((p) => p.name === "Ana")?.answers).toEqual({
+    [`${SAT}/morning`]: "free",
+    [`${SAT}/afternoon`]: "busy",
+    [`${SAT}/evening`]: "free",
+  });
+});
+
+test("a two-day event ranks runs of two days and treats a gap as no window", async ({ page }) => {
+  const host = await createEvent(page.request, {
+    duration: { unit: "days", value: 2 },
+    dates: FIVE,
+  });
+  const all = (dates: string[]) => Object.fromEntries(dates.map((d) => [d, "free" as const]));
+  await join(page.request, host.eventId, "Ana", { ...all(FIVE), [SAT]: "busy" });
+  await join(page.request, host.eventId, "Ben", { ...all(FIVE), [MON]: "maybe" });
+  await openAs(page, host);
+  // Hana has not answered. Ana rules out the first pair; Ben is only a maybe for the second.
+  await expect(bestDates(page)).toHaveCount(3);
+  await expect(bestDates(page).nth(0)).toContainText("16");
+  await expect(bestDates(page).nth(1)).toContainText("11");
+  await expect(bestDates(page).nth(2)).toContainText("9");
+});
+
+test("no date suits everyone: the page says so and names who is missing", async ({ page }) => {
+  const host = await createEvent(page.request, { dates: [SAT, SUN] });
+  await join(page.request, host.eventId, "Ana", { [SAT]: "free", [SUN]: "busy" });
+  await join(page.request, host.eventId, "Ben", { [SAT]: "free", [SUN]: "free" });
+  await page.goto(`/e/${host.eventId}`);
+  await expect(page.getByText(/no (date|day|time).*everyone/i).first()).toBeVisible();
+  await expect(bestDates(page).first()).toContainText(dayName(SAT));
+  await expect(bestDates(page).first()).toContainText("Hana");
+});
+
+test("dragging paints every day it crosses", async ({ page, hasTouch }) => {
+  const dates = ["2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15"];
+  const host = await createEvent(page.request, { dates });
+  await openAs(page, host);
+  await choose(page, "Maybe");
+  await drag(page, "2027-01-12", "2027-01-14", slot, hasTouch);
+  for (const date of dates.slice(0, 3)) await expectSlot(page, "maybe", date);
+  await expectSlot(page, "unanswered", "2027-01-15");
+});
+
+test("set all, then clear one answer", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await openAs(page, host);
+  await choose(page, "Free");
+  await page.getByRole("button", { name: "Set all" }).click();
+  await choose(page, "Clear");
+  await slot(page, SUN).click();
+  await save(page);
+  const { participants } = await view(page.request, host.eventId);
+  expect(participants[0]?.answers).toEqual({ [SAT]: "free", [NEXT_SAT]: "free" });
+});
+
+test("joining, painting and saving works with the keyboard alone", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await page.goto(`/e/${host.eventId}`);
+  const tabTo = async (isThere: () => Promise<boolean>) => {
+    for (let i = 0; i < 60; i += 1) {
+      if (await isThere()) return;
+      await page.keyboard.press("Tab");
+    }
+    throw new Error("Tab never reached it");
+  };
+  const focused = (selector: string) => async () => page.locator(`${selector}:focus`).isVisible();
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  await tabTo(focused("input[type=text], input:not([type])"));
+  await page.keyboard.type("Ana");
+  await tabTo(focused("input[type=radio], [role=radio]"));
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Maybe" })).toBeChecked();
+  await tabTo(focused("[role=grid] button, button[role=gridcell]"));
+  await expect(slot(page, SAT)).toBeFocused();
+  await page.keyboard.press("Space");
+  await expectSlot(page, "maybe", SAT);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expectSlot(page, "maybe", SUN);
+  await tabTo(async () =>
+    page.getByRole("button", { name: "Save" }).evaluate((b) => b === document.activeElement),
+  );
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: /saved/i })).toBeVisible();
+  const { participants } = await view(page.request, host.eventId);
+  expect(participants[1]).toMatchObject({
+    name: "Ana",
+    answers: { [SAT]: "maybe", [SUN]: "maybe" },
+  });
+});
+
+test("a taken name is refused and nothing painted is lost", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await page.goto(`/e/${host.eventId}`);
+  await page.getByLabel("Your name").fill("  hANA ");
+  await choose(page, "Free");
+  await slot(page, SAT).click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/(taken|already)/i).first()).toBeVisible();
+  await expectSlot(page, "free", SAT);
+  await page.getByLabel("Your name").fill("Hana B");
+  await save(page);
+});
+
+test("a failed save keeps the work, says it is unsaved and can be retried", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await openAs(page, host);
+  await choose(page, "Free");
+  await slot(page, SAT).click();
+  await page.context().setOffline(true);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByText("Unsaved changes")).toBeVisible();
+  await expectSlot(page, "free", SAT);
+  await page.context().setOffline(false);
+  await save(page);
+});
+
+test("a refresh on focus brings in others without losing unsaved changes", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await openAs(page, host);
+  await choose(page, "Free");
+  await slot(page, SAT).click();
+  await join(page.request, host.eventId, "Ana", { [SAT]: "busy" });
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("focus"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.getByText("Ana").first()).toBeVisible();
+  await expectSlot(page, "free", SAT);
+  await expect(page.getByText("Unsaved changes")).toBeVisible();
+});
+
+test("a save still works when the host has just removed one of the dates", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await page.goto(`/e/${host.eventId}`);
+  await page.getByLabel("Your name").fill("Ana");
+  await choose(page, "Free");
+  await page.getByRole("button", { name: "Set all" }).click();
+  const patch = await page.request.patch(`/api/events/${host.eventId}`, {
+    headers: { Authorization: `Bearer ${host.token}` },
+    data: { dates: [SAT, SUN] },
+  });
+  expect(patch.status()).toBe(200);
+  await save(page);
+  await expect(slot(page, NEXT_SAT)).toHaveCount(0);
+});
+
+test("a date made final mid-edit stops the save and explains why", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await page.goto(`/e/${host.eventId}`);
+  await page.getByLabel("Your name").fill("Ana");
+  await choose(page, "Free");
+  await slot(page, SAT).click();
+  await page.request.put(`/api/events/${host.eventId}/final`, {
+    headers: { Authorization: `Bearer ${host.token}` },
+    data: { slot: SAT },
+  });
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("region", { name: "Final date" })).toContainText(dayName(SAT));
+});
