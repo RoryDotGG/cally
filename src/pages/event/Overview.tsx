@@ -38,7 +38,8 @@ export function Overview({ event, participants, nameOf }: OverviewProps) {
             heat: heatLevel(count, participants.length),
             label: `${count} of ${participants.length} can come`,
             pressed: key === chosen,
-            children: <span className="heat-count">{count}</span>,
+            // Drawn by CSS: the label already says it, and as text it would run into the day.
+            children: <span className="heat-count" data-count={count} />,
           };
         }}
       />

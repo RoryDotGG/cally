@@ -5,6 +5,7 @@ import { Badge, Card } from "../../ui/Surface.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { findMe } from "./draft.ts";
 import type { EventStore } from "./store.ts";
+import { ShortList } from "./Who.tsx";
 
 function summary({ answers }: Participant, slots: SlotKey[]): string {
   const given = slots.map((slot) => answers[slot] ?? "not answered");
@@ -28,8 +29,12 @@ export function People({ view, slots, store }: PeopleProps) {
       <h2 id="people" tabIndex={-1}>
         Who is in
       </h2>
-      <ol className="people">
-        {view.participants.map((person) => (
+      <ShortList
+        className="people"
+        items={view.participants}
+        limit={10}
+        noun="people"
+        render={(person) => (
           <li key={person.id}>
             <div className="person">
               <p className="person-name">
@@ -44,8 +49,8 @@ export function People({ view, slots, store }: PeopleProps) {
               </Button>
             )}
           </li>
-        ))}
-      </ol>
+        )}
+      />
       {me && !me.isHost && (
         <div>
           <Button onClick={() => setLeaving(true)}>Leave event</Button>

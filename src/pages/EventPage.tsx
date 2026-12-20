@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { SlotKey } from "../../shared/contract.ts";
 import { rankWindows, slotsFor } from "../../shared/rank.ts";
+import { isRemembered } from "../lib/identity.ts";
 import { Button, ButtonLink } from "../ui/Button.tsx";
 import { Notice, Page } from "../ui/Surface.tsx";
 import { BestDates } from "./event/BestDates.tsx";
@@ -13,7 +14,7 @@ import { HostControls } from "./event/HostControls.tsx";
 import { MyAnswers } from "./event/MyAnswers.tsx";
 import { Overview } from "./event/Overview.tsx";
 import { People } from "./event/People.tsx";
-import { Share } from "./event/Share.tsx";
+import { ShareGroup, ShareSelf } from "./event/Share.tsx";
 import { createEventStore, type EventState, type EventStore } from "./event/store.ts";
 import { Toast } from "./event/Toast.tsx";
 
@@ -132,15 +133,20 @@ function Ready({ eventId, state, store }: ReadyProps) {
     return problem;
   }
 
-  const share = (
-    <Share eventId={eventId} title={event.title} token={token} isHost={me?.isHost ?? false} />
-  );
-  const alone = view.participants.length === 1 && me !== null;
+  const share = <ShareGroup eventId={eventId} title={event.title} />;
+  // Nothing else matters until somebody else has the link.
+  const shareFirst = view.participants.length === 1 && me !== null && !isFinal;
   return (
     <Page headerAction={<ButtonLink href="#share">Share</ButtonLink>}>
       <div className="event">
         <Details view={view} />
         <Notice>{state.notice}</Notice>
+        {token && !isRemembered(eventId) && (
+          <Notice>
+            This browser is not letting Cally remember you. Your private link, further down, is the
+            only way back after you close this page.
+          </Notice>
+        )}
         {state.stale && <Notice>Could not refresh. Other people may have changed answers.</Notice>}
         {finalWindow && (
           <FinalDate
@@ -156,12 +162,12 @@ function Ready({ eventId, state, store }: ReadyProps) {
             the event.
           </Notice>
         )}
-        {alone && !isFinal && share}
+        {shareFirst && share}
         <div className="event-columns">
           {!isFinal && (
             <MyAnswers state={state} store={store} slots={slots} dirty={dirty} best={ranked[0]} />
           )}
-          <div className="stack">
+          <div className="stack event-results">
             <Notice tone="alert">{finalError}</Notice>
             <BestDates
               ranked={ranked}
@@ -169,13 +175,14 @@ function Ready({ eventId, state, store }: ReadyProps) {
               unsaved={dirty && !isFinal}
               onFinal={me?.isHost && !isFinal ? (slot) => void makeFinal(slot) : undefined}
             />
+            <People view={view} slots={slots} store={store} />
           </div>
           <Overview event={event} participants={participants} nameOf={nameOf} />
-          <div className="event-aside">
-            <People view={view} slots={slots} store={store} />
-            {!(alone && !isFinal) && share}
-            {me?.isHost && <HostControls event={event} store={store} />}
-          </div>
+        </div>
+        <div className="event-extras">
+          {!shareFirst && share}
+          {token && me && <ShareSelf eventId={eventId} token={token} isHost={me.isHost} />}
+          {me?.isHost && <HostControls event={event} store={store} />}
         </div>
         <Toast message={state.status} />
       </div>

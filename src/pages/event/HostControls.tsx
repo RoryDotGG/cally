@@ -16,15 +16,17 @@ export function HostControls({ event, store }: HostProps) {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   return (
-    <Card as="section" aria-labelledby="host-controls" className="stack">
+    <section aria-labelledby="host-controls" className="stack">
       <h2 id="host-controls">Host controls</h2>
-      <p className="field-hint">Only you can see these.</p>
-      <div className="button-row">
-        <Button onClick={() => setEditing(true)}>Edit event</Button>
-        <Button variant="destructive" onClick={() => setDeleting(true)}>
-          Delete event
-        </Button>
-      </div>
+      <Card className="stack">
+        <p className="field-hint">Only you can see these. To choose a date, use Best dates.</p>
+        <div className="button-row">
+          <Button onClick={() => setEditing(true)}>Edit event</Button>
+          <Button variant="destructive" onClick={() => setDeleting(true)}>
+            Delete event
+          </Button>
+        </div>
+      </Card>
       <Dialog open={editing} onClose={() => setEditing(false)} title="Edit event">
         <EditForm event={event} store={store} onClose={() => setEditing(false)} />
       </Dialog>
@@ -38,7 +40,7 @@ export function HostControls({ event, store }: HostProps) {
       >
         <p>The event and everyone's answers are deleted for good. This cannot be undone.</p>
       </ConfirmDialog>
-    </Card>
+    </section>
   );
 }
 

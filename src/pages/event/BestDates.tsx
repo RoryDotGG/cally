@@ -19,22 +19,34 @@ export function BestDates({ ranked, nameOf, unsaved, onFinal }: BestDatesProps) 
   const renderWindow = (window: RankedWindow) => {
     const [slot = ""] = window.slots;
     const date = longWindow(window.slots);
+    const answered = window.unanswered.length < total(window);
+    const everyone = window.everyone && total(window) > 1;
     return (
       <li key={slot} className="best-date">
         <div className="best-date-head">
-          <h3>{date}</h3>
-          <Badge solid={window.everyone && total(window) > 1}>
-            {window.everyone && total(window) > 1
-              ? "Everyone can come"
-              : `${canCome(window)} of ${total(window)} can come`}
-          </Badge>
+          {answered && (
+            <span className="rank">
+              <span className="visually-hidden">Rank </span>
+              {window.rank}
+            </span>
+          )}
+          <div className="best-date-title">
+            <h3>{date}</h3>
+            {everyone ? (
+              <Badge solid>Everyone can come</Badge>
+            ) : (
+              <p className="field-hint">
+                {answered ? `${canCome(window)} of ${total(window)} can come` : "No answers yet"}
+              </p>
+            )}
+          </div>
+          {onFinal && (
+            <Button onClick={() => onFinal(slot)}>
+              Make final<span className="visually-hidden">: {date}</span>
+            </Button>
+          )}
         </div>
-        <Who window={window} nameOf={nameOf} />
-        {onFinal && (
-          <Button onClick={() => onFinal(slot)}>
-            Make final<span className="visually-hidden">: {date}</span>
-          </Button>
-        )}
+        {answered && <Who window={window} nameOf={nameOf} />}
       </li>
     );
   };
@@ -45,7 +57,7 @@ export function BestDates({ ranked, nameOf, unsaved, onFinal }: BestDatesProps) 
         Best dates
       </h2>
       <p>{verdict(ranked, nameOf)}</p>
-      {unsaved && <p className="field-hint">Includes your unsaved changes.</p>}
+      {unsaved && <p className="field-hint">Counts answers you have not saved yet.</p>}
       <ShortList
         items={ranked}
         limit={5}

@@ -170,7 +170,7 @@ export function createEventStore(eventId: string) {
       set({ draft: settle(state.draft, sent) });
     });
     if (lostConnection && problem?.code === "name_taken") {
-      problem = new ApiError("name_taken", PERHAPS_YOU, problem.fields);
+      problem = new ApiError("name_taken", PERHAPS_YOU, { name: PERHAPS_YOU });
     }
     // Losing your place is explained by the notice, next to the answers it kept.
     set({ problem: problem?.code === "unauthorised" ? null : problem });

@@ -1,7 +1,6 @@
 /* The event page. Tokens and shared components come from src/styles. */
 .event,
-.stack,
-.event-aside {
+.stack {
   display: grid;
   gap: var(--space-4);
   align-content: start;
@@ -50,9 +49,23 @@
 
   .event-columns {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     gap: var(--space-6);
     align-items: start;
   }
+
+  /* Beside both my answers and the overview. */
+  .event-results {
+    grid-row: span 2;
+  }
+}
+
+.event-extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-6) var(--space-4);
+  align-items: start;
+  padding-top: var(--space-4);
 }
 
 /* My answers */
@@ -64,6 +77,14 @@
 
 .months {
   gap: var(--space-6);
+}
+
+@media (max-width: 30rem) {
+  .brush .segmented-face {
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+  }
 }
 
 .brush-help {
@@ -95,13 +116,14 @@
 }
 
 .parts-table thead th:first-child {
-  width: 31%;
+  width: 33%;
   text-align: start;
 }
 
 .parts-table th .tile {
   align-items: flex-start;
-  padding-inline: var(--space-2);
+  padding-inline: var(--space-1);
+  white-space: nowrap;
   font-size: var(--size-small);
 }
 
@@ -179,16 +201,40 @@
 .best-date {
   display: grid;
   gap: var(--space-3);
-  justify-items: start;
+}
+
+.best-date-title {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Tied dates carry the same number. */
+.rank {
+  flex: none;
+  min-width: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: var(--size-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+.best-date-head .button {
+  flex: none;
+}
+
+.best-date .badge {
+  margin-top: var(--space-1);
 }
 
 .best-date-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-2);
-  width: 100%;
+  gap: var(--space-3);
 }
 
 .best-date h3 {
@@ -207,7 +253,7 @@
 
 .who > div {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-columns: 8rem minmax(0, 1fr);
   gap: var(--space-2);
 }
 
@@ -217,6 +263,7 @@
   align-self: start;
   gap: var(--space-2);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .who summary {
@@ -227,12 +274,17 @@
   color: inherit;
 }
 
+.final-date .answer-mark {
+  border-color: currentcolor;
+}
+
 .final-date-when {
   font: 400 var(--size-h1) / 1.1 var(--font-heading);
   text-wrap: balance;
 }
 
-.heat-count {
+.heat-count::after {
+  content: attr(data-count);
   font-size: var(--size-caption);
 }
 
