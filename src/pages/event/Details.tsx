@@ -12,7 +12,11 @@ export function Details({ view }: { view: EventView }) {
         {event.title}
       </h1>
       <ul className="event-facts">
-        {host && <li>Planned by {host.name}</li>}
+        {host && (
+          <li>
+            Planned by <bdi>{host.name}</bdi>
+          </li>
+        )}
         {event.location && <li>{event.location}</li>}
         <li>{durationLabel(event.duration)}</li>
         <li>

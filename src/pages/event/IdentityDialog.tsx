@@ -32,9 +32,11 @@ export function IdentityDialog({ eventId, choice, store }: IdentityDialogProps) 
         choice && (
           <>
             <Button id="keep-identity" variant="primary" onClick={store.keepIdentity}>
-              Continue as {choice.me.name}
+              Continue as <bdi>{choice.me.name}</bdi>
             </Button>
-            <Button onClick={store.switchIdentity}>Switch to {choice.them.name}</Button>
+            <Button onClick={store.switchIdentity}>
+              Switch to <bdi>{choice.them.name}</bdi>
+            </Button>
           </>
         )
       }
@@ -42,12 +44,12 @@ export function IdentityDialog({ eventId, choice, store }: IdentityDialogProps) 
       {choice && (
         <>
           <p>
-            You opened {choice.them.name}&apos;s private link, but this browser knows you as{" "}
-            {choice.me.name}
+            You opened <bdi>{choice.them.name}</bdi>&apos;s private link, but this browser knows you
+            as <bdi>{choice.me.name}</bdi>
             {choice.me.isHost && ", the host"}.
           </p>
           <p>
-            If you switch, this browser forgets {choice.me.name}
+            If you switch, this browser forgets <bdi>{choice.me.name}</bdi>
             {choice.me.isHost && ", and only the host can manage the event"}. Copy this link first,
             or there is no way back.
           </p>

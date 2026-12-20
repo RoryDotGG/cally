@@ -18,7 +18,7 @@ import {
 import { shortDate, splitSlot } from "../../lib/dates.ts";
 import { applyChanges, type Draft, EMPTY_DRAFT, findMe, settle } from "./draft.ts";
 import { type Choice, type Fetched, fetchEvent, type Loaded } from "./load.ts";
-import { nameList } from "./verdict.ts";
+import { isolate, nameList } from "./verdict.ts";
 
 type Phase = "loading" | "failed" | "missing" | "deleted" | "ready";
 export type EventState = {
@@ -97,7 +97,7 @@ export function createEventStore(eventId: string) {
       draft = EMPTY_DRAFT;
     } else if (rejected) {
       notice = me
-        ? `That private link was not recognised. You are still here as ${me.name}.`
+        ? `That private link was not recognised. You are still here as ${isolate(me.name)}.`
         : "Cally did not recognise your private link for this event. You can still join below.";
     }
     // A name typed while joining is not a wish to rename whoever this turned out to be.
@@ -222,14 +222,14 @@ export function createEventStore(eventId: string) {
     keepIdentity() {
       if (!state.choice) return;
       dropLinkToken(eventId);
-      set({ choice: null, status: `You are still ${state.choice.me.name}.` });
+      set({ choice: null, status: `You are still ${isolate(state.choice.me.name)}.` });
     },
     switchIdentity() {
       if (!state.choice?.loaded.token) return;
       const { loaded, them } = state.choice;
       latest += 1;
       adoptLinkToken(eventId, state.choice.loaded.token);
-      const status = `You are now ${them.name}.`;
+      const status = `You are now ${isolate(them.name)}.`;
       set({ choice: null, loaded, draft: EMPTY_DRAFT, notice: "", problem: null, status });
     },
     setName(name: string) {
@@ -254,7 +254,7 @@ export function createEventStore(eventId: string) {
       changeAs(async (token, view) => {
         await api.removeParticipant(eventId, token, id);
         const participants = view.participants.filter((p) => p.id !== id);
-        show({ ...view, participants }, token, `${name} was removed.`);
+        show({ ...view, participants }, token, `${isolate(name)} was removed.`);
       }),
     leave: (me: Participant) =>
       changeAs(async (token, view) => {

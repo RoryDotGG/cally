@@ -9,13 +9,15 @@ import { canCome, ShortList, total, Who } from "./Who.tsx";
 type BestDatesProps = {
   ranked: RankedWindow[];
   nameOf: (id: string) => string;
+  /** The host has decided, so there is no more to say about which date is closest. */
+  isFinal: boolean;
   /** The ranking counts answers that have not been saved. */
   unsaved: boolean;
   /** Given to the host while the event is open. */
   onFinal?: ((slot: SlotKey) => void) | undefined;
 };
 
-export function BestDates({ ranked, nameOf, unsaved, onFinal }: BestDatesProps) {
+export function BestDates({ ranked, nameOf, isFinal, unsaved, onFinal }: BestDatesProps) {
   const renderWindow = (window: RankedWindow) => {
     const [slot = ""] = window.slots;
     const date = longWindow(window.slots);
@@ -56,7 +58,7 @@ export function BestDates({ ranked, nameOf, unsaved, onFinal }: BestDatesProps) 
       <h2 id="best-dates" tabIndex={-1}>
         Best dates
       </h2>
-      <p>{verdict(ranked, nameOf)}</p>
+      {!isFinal && <p>{verdict(ranked, nameOf)}</p>}
       {unsaved && <p className="field-hint">Counts answers you have not saved yet.</p>}
       <ShortList
         items={ranked}

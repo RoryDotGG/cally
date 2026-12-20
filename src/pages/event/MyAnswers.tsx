@@ -1,4 +1,4 @@
-import { type SubmitEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type SubmitEvent, useEffect, useRef, useState } from "react";
 import { type Answer, LIMITS, participantName, type SlotKey } from "../../../shared/contract.ts";
 import type { RankedWindow } from "../../../shared/rank.ts";
 import { shortWindow } from "../../lib/dates.ts";
@@ -53,6 +53,16 @@ export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) 
     if (nameError) nameInput.current?.focus();
   }, [nameError, problem]);
 
+  const unanswered = !me && Object.keys(answers).length === 0;
+
+  /** The keyboard's Done key should not join with nothing marked: go on to the calendar instead. */
+  function handleNameKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter" || !unanswered || !name.trim()) return;
+    event.preventDefault();
+    const grid = event.currentTarget.form?.querySelector('[role="grid"]');
+    grid?.querySelector<HTMLElement>('[data-paint][tabindex="0"]')?.focus();
+  }
+
   function handleSubmit(submit: SubmitEvent<HTMLFormElement>) {
     submit.preventDefault();
     if (!participantName.safeParse(name).success) {
@@ -77,7 +87,8 @@ export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) 
               value={name}
               maxLength={LIMITS.name}
               autoComplete="given-name"
-              enterKeyHint="done"
+              enterKeyHint={unanswered ? "next" : "done"}
+              onKeyDown={handleNameKey}
               onChange={(change) => {
                 setMissingName(false);
                 store.setName(change.target.value);
@@ -116,6 +127,12 @@ export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) 
             <div className="save-bar-row">
               <div className="save-bar-text">
                 {dirty && <p className="save-bar-state">Unsaved changes</p>}
+                {me && !dirty && (
+                  <p className="field-hint">
+                    To change this from another device, keep{" "}
+                    <a href="#share-self">your private link</a>.
+                  </p>
+                )}
                 {dirty && best && canCome(best) > 0 && (
                   <p className="field-hint">
                     Best so far: {shortWindow(best.slots)}, {canCome(best)} of {total(best)}

@@ -10,6 +10,9 @@ export function nameList(names: string[]): string {
   return list.format([...names.slice(0, MAX_NAMED - 1), `${names.length - MAX_NAMED + 1} others`]);
 }
 
+/** Keeps a name's text direction to itself when it is put into a sentence. */
+export const isolate = (name: string) => `\u2068${name}\u2069`;
+
 /** The state of play in one or two plain sentences, for the top of the ranking. */
 export function verdict(ranked: RankedWindow[], nameOf: (id: string) => string): string {
   const best = ranked[0];
@@ -31,9 +34,10 @@ export function verdict(ranked: RankedWindow[], nameOf: (id: string) => string):
       ? `${date} works for everyone.`
       : `${count} dates work for everyone. ${date} is the best of them.`;
   }
+  const named = (id: string) => isolate(nameOf(id));
   const missing = [
-    best.busy.length > 0 && `${nameList(best.busy.map(nameOf))} busy`,
-    best.unanswered.length > 0 && `${nameList(best.unanswered.map(nameOf))} yet to answer`,
+    best.busy.length > 0 && `${nameList(best.busy.map(named))} busy`,
+    best.unanswered.length > 0 && `${nameList(best.unanswered.map(named))} yet to answer`,
   ].filter((part) => part !== false);
   const opening = ranked.some((window) => window.unanswered.length > 0)
     ? "No date works for everyone yet."
