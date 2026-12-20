@@ -5,6 +5,7 @@ import { Badge, Card } from "../../ui/Surface.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { findMe } from "./draft.ts";
 import type { EventStore } from "./store.ts";
+import { isolate } from "./verdict.ts";
 import { ShortList } from "./Who.tsx";
 
 function summary({ answers }: Participant, slots: SlotKey[]): string {
@@ -38,14 +39,18 @@ export function People({ view, slots, store }: PeopleProps) {
           <li key={person.id}>
             <div className="person">
               <p className="person-name">
-                {person.name} {person.isHost && <Badge>Host</Badge>}{" "}
+                <bdi>{person.name}</bdi> {person.isHost && <Badge>Host</Badge>}{" "}
                 {person === me && <Badge>You</Badge>}
               </p>
               <p className="field-hint">{summary(person, slots)}</p>
             </div>
             {me?.isHost && person !== me && (
               <Button variant="quiet" onClick={() => setRemoving(person)}>
-                Remove<span className="visually-hidden"> {person.name}</span>
+                Remove
+                <span className="visually-hidden">
+                  {" "}
+                  <bdi>{person.name}</bdi>
+                </span>
               </Button>
             )}
           </li>
@@ -69,8 +74,12 @@ export function People({ view, slots, store }: PeopleProps) {
       <ConfirmDialog
         open={removing !== null}
         onClose={() => setRemoving(null)}
-        title={`Remove ${removing?.name ?? ""}?`}
-        verb={`Remove ${removing?.name ?? ""}`}
+        title={`Remove ${isolate(removing?.name ?? "")}?`}
+        verb={
+          <span>
+            Remove <bdi>{removing?.name}</bdi>
+          </span>
+        }
         action={async () => (removing ? store.remove(removing) : null)}
         focusAfter="people"
       >

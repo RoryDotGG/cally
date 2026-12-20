@@ -9,7 +9,7 @@ type ConfirmDialogProps = {
   onClose: () => void;
   title: string;
   /** The button that does it, in the same words as the button that opened this. */
-  verb: string;
+  verb: ReactNode;
   action: () => Promise<ApiError | null>;
   /** Where focus goes afterwards, as the button that opened this has usually gone. */
   focusAfter: string;

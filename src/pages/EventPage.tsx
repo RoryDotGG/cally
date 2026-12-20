@@ -173,6 +173,7 @@ function Ready({ eventId, state, store }: ReadyProps) {
             <BestDates
               ranked={ranked}
               nameOf={nameOf}
+              isFinal={isFinal}
               unsaved={dirty && !isFinal}
               onFinal={me?.isHost && !isFinal ? (slot) => void makeFinal(slot) : undefined}
             />

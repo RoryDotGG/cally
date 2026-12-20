@@ -40,7 +40,7 @@ describe("verdict", () => {
       "No date works for everyone. Sat 9 Jan comes closest, with Bo busy.",
     ],
   ])("%s", (_, people, expected) => {
-    expect(say(people)).toContain(expected);
+    expect(say(people).replace(/[\u2068\u2069]/g, "")).toContain(expected);
   });
 
   it("shortens long lists of names", () => {
