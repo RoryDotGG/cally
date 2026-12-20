@@ -1,21 +1,18 @@
 import { type KeyboardEvent, type SubmitEvent, useEffect, useRef, useState } from "react";
 import { type Answer, LIMITS, participantName, type SlotKey } from "../../../shared/contract.ts";
-import { ANSWER_WORDS, AnswerGlyph, AnswerMark } from "../../ui/Answer.tsx";
+import { ANSWER_WORDS, AnswerGlyph, AnswerMark, nextAnswer } from "../../ui/Answer.tsx";
 import { Button } from "../../ui/Button.tsx";
 import { Field, TextInput } from "../../ui/Field.tsx";
-import { Segmented } from "../../ui/Segmented.tsx";
 import { Card, Notice } from "../../ui/Surface.tsx";
 import { applyChanges, findMe } from "./draft.ts";
 import { SlotGrid, slotsOf } from "./SlotGrid.tsx";
 import type { EventState, EventStore } from "./store.ts";
 
-type Brush = Answer | "clear";
-
-const BRUSHES = [
-  { value: "free", label: "Free", icon: <AnswerMark answer="free" /> },
-  { value: "maybe", label: "Maybe", icon: <AnswerMark answer="maybe" /> },
-  { value: "busy", label: "Busy", icon: <AnswerMark answer="busy" /> },
-  { value: "clear", label: "Clear", icon: <AnswerMark answer="none" /> },
+const MARK_ALL = [
+  { answer: "free", label: "Free" },
+  { answer: "maybe", label: "Maybe" },
+  { answer: "busy", label: "Busy" },
+  { answer: null, label: "Clear" },
 ] as const;
 
 type MyAnswersProps = {
@@ -30,14 +27,13 @@ export function MyAnswers({ state, store, slots, dirty }: MyAnswersProps) {
   const { view } = state.loaded;
   const { event } = view;
   const me = findMe(view);
-  const [brush, setBrush] = useState<Brush>("free");
   const [missingName, setMissingName] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const painting = useRef<Answer | null>(null);
 
   const name = draft.name ?? me?.name ?? "";
   const answers = applyChanges(me?.answers ?? {}, draft.changes);
-  const value = brush === "clear" ? null : brush;
   const aboutName = problem && (problem.code === "name_taken" || "name" in problem.fields);
   const nameError = missingName
     ? "Enter your name so the others know who you are."
@@ -58,6 +54,16 @@ export function MyAnswers({ state, store, slots, dirty }: MyAnswersProps) {
     event.preventDefault();
     const grid = event.currentTarget.form?.querySelector('[role="grid"]');
     grid?.querySelector<HTMLElement>('[data-paint][tabindex="0"]')?.focus();
+  }
+
+  function paint(key: string, isStart: boolean) {
+    const keys = slotsOf(event, key);
+    // The first slot moves on one answer, and a drag carries that answer to the rest.
+    if (isStart) {
+      const [first, ...others] = keys.map((slot) => answers[slot]);
+      painting.current = nextAnswer(others.every((other) => other === first) ? first : undefined);
+    }
+    store.paint(keys, painting.current);
   }
 
   async function handleSubmit(submit: SubmitEvent<HTMLFormElement>) {
@@ -97,23 +103,26 @@ export function MyAnswers({ state, store, slots, dirty }: MyAnswersProps) {
             />
           )}
         </Field>
-        <div className="brush">
-          <Segmented label="Mark as" options={BRUSHES} value={brush} onChange={setBrush} />
-          <div className="brush-help">
-            <p className="field-hint">
-              {event.granularity === "parts"
-                ? "Tap or drag sideways over the times. Tap a day to set all of it."
-                : "Tap days, or drag sideways over several."}
-            </p>
-            <Button onClick={() => store.paint(slots, value)}>
-              {value ? `Mark all ${value}` : "Clear all"}
-            </Button>
+        <fieldset className="field">
+          <legend className="field-label">Mark all as</legend>
+          <div className="mark-all">
+            {MARK_ALL.map(({ answer, label }) => (
+              <Button key={label} onClick={() => store.paint(slots, answer)}>
+                <AnswerMark answer={answer ?? "none"} />
+                {label}
+              </Button>
+            ))}
           </div>
-        </div>
+        </fieldset>
+        <p className="field-hint">
+          {event.granularity === "parts"
+            ? "Or tap a time: free, maybe, busy, clear. Tap a day for all of it, or drag sideways over several."
+            : "Or tap a day: free, maybe, busy, clear. Drag sideways to mark several."}
+        </p>
         <SlotGrid
           event={event}
           label="Your availability"
-          onPaint={(key) => store.paint(slotsOf(event, key), value)}
+          onPaint={paint}
           slot={(key) => {
             const look = answers[key] ?? "none";
             return {

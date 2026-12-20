@@ -118,10 +118,22 @@ export async function expectSlot(page: Page, state: keyof typeof SAID, date: str
   );
 }
 
-export async function choose(page: Page, choice: "Free" | "Maybe" | "Busy" | "Clear") {
+/** Taps a slot until it says `state`, as a person would. */
+export async function mark(page: Page, state: keyof typeof SAID, date: string, part?: Part) {
+  const target = slot(page, date, part);
+  for (let taps = 0; taps < 4; taps += 1) {
+    const name = (await target.getAttribute("aria-label")) ?? "";
+    if (name.endsWith(`, ${SAID[state]}`)) return;
+    await target.click();
+    await expect(target).not.toHaveAccessibleName(name);
+  }
+  throw new Error(`${date} never became ${state}`);
+}
+
+export async function markAll(page: Page, choice: "Free" | "Maybe" | "Busy" | "Clear") {
   await page
-    .getByRole("radiogroup", { name: "Mark as" })
-    .getByText(choice, { exact: true })
+    .getByRole("group", { name: "Mark all as" })
+    .getByRole("button", { name: choice })
     .click();
 }
 

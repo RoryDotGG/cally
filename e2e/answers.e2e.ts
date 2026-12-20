@@ -2,13 +2,14 @@ import type { Locator } from "@playwright/test";
 import {
   alert,
   bestDates,
-  choose,
   createEvent,
   dayName,
   drag,
   expect,
   expectSlot,
   join,
+  mark,
+  markAll,
   openAs,
   save,
   slot,
@@ -23,14 +24,35 @@ import {
 
 const FIVE = [SAT, SUN, MON, NEXT_SAT, NEXT_SUN];
 
+test("each tap moves a day on: free, maybe, busy, then not answered", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await openAs(page, host);
+  for (const state of ["free", "maybe", "busy", "unanswered", "free"] as const) {
+    await slot(page, SAT).click();
+    await expectSlot(page, state, SAT);
+  }
+  await expectSlot(page, "unanswered", SUN);
+});
+
+test("a day whose parts differ starts again from free", async ({ page }) => {
+  const host = await createEvent(page.request, { granularity: "parts", dates: [SAT] });
+  await openAs(page, host);
+  const allDay = page.getByRole("button", { name: "Sat 9 Jan, all day" });
+  await mark(page, "busy", SAT, "evening");
+  for (const state of ["free", "maybe", "busy", "unanswered"] as const) {
+    await allDay.click();
+    for (const part of ["morning", "afternoon", "evening"] as const) {
+      await expectSlot(page, state, SAT, part);
+    }
+  }
+});
+
 test("day parts: one tap on the day sets all three, then one part is changed", async ({ page }) => {
   const host = await createEvent(page.request, { granularity: "parts", dates: [SAT, SUN] });
   await page.goto(`/e/${host.eventId}`);
   await page.getByLabel("Your name").fill("Ana");
-  await choose(page, "Free");
   await page.getByRole("button", { name: "Sat 9 Jan, all day" }).click();
-  await choose(page, "Busy");
-  await slot(page, SAT, "afternoon").click();
+  await mark(page, "busy", SAT, "afternoon");
   await expectSlot(page, "free", SAT, "morning");
   await expectSlot(page, "busy", SAT, "afternoon");
   await expectSlot(page, "free", SAT, "evening");
@@ -70,11 +92,15 @@ test("no date suits everyone: the page says so and names who is missing", async 
   await expect(bestDates(page).first()).toContainText("Hana");
 });
 
-test("dragging paints every day it crosses", async ({ page, hasTouch }) => {
+test("dragging gives every day it crosses the first one's next answer", async ({
+  page,
+  hasTouch,
+}) => {
   const dates = ["2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15"];
   const host = await createEvent(page.request, { dates });
   await openAs(page, host);
-  await choose(page, "Maybe");
+  await mark(page, "free", "2027-01-12");
+  await mark(page, "busy", "2027-01-13");
   await drag(page, "2027-01-12", "2027-01-14", slot, hasTouch);
   for (const date of dates.slice(0, 3)) await expectSlot(page, "maybe", date);
   await expectSlot(page, "unanswered", "2027-01-15");
@@ -83,20 +109,32 @@ test("dragging paints every day it crosses", async ({ page, hasTouch }) => {
 test("mark all, then clear one answer", async ({ page }) => {
   const host = await createEvent(page.request);
   await openAs(page, host);
-  await choose(page, "Free");
-  await page.getByRole("button", { name: "Mark all free" }).click();
-  await choose(page, "Clear");
-  await slot(page, SUN).click();
+  await markAll(page, "Free");
+  await mark(page, "unanswered", SUN);
   await save(page);
   const { participants } = await view(page.request, host.eventId);
   expect(participants[0]?.answers).toEqual({ [SAT]: "free", [NEXT_SAT]: "free" });
+});
+
+test("mark all works for every answer, and Clear takes them all away", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await openAs(page, host);
+  await mark(page, "busy", SUN);
+  for (const [choice, state] of [
+    ["Maybe", "maybe"],
+    ["Busy", "busy"],
+    ["Clear", "unanswered"],
+  ] as const) {
+    await markAll(page, choice);
+    for (const date of [SAT, SUN, NEXT_SAT]) await expectSlot(page, state, date);
+  }
 });
 
 test("joining, painting and saving works with the keyboard alone", async ({
   page,
   browserName,
 }) => {
-  // Safari only tabs to buttons and radios with Option held, unless a system setting is on.
+  // Safari only tabs to buttons with Option held, unless a system setting is on.
   const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
   const host = await createEvent(page.request);
   await page.goto(`/e/${host.eventId}`);
@@ -111,22 +149,21 @@ test("joining, painting and saving works with the keyboard alone", async ({
   await page.getByLabel("Your name").waitFor();
   await tabTo(page.getByLabel("Your name"));
   await page.keyboard.type("Ana");
-  await tabTo(page.getByRole("radio", { name: "Free" }));
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("radio", { name: "Maybe" })).toBeChecked();
   await tabTo(slot(page, SAT));
   await page.keyboard.press("Space");
-  await expectSlot(page, "maybe", SAT);
-  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
-  await expectSlot(page, "maybe", SUN);
+  await expectSlot(page, "maybe", SAT);
+  // Shift with an arrow does what a drag does.
+  await page.keyboard.press("Shift+ArrowRight");
+  await expectSlot(page, "busy", SAT);
+  await expectSlot(page, "busy", SUN);
   await tabTo(page.getByRole("button", { name: "Save" }));
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status").filter({ hasText: /^Saved\./ })).toBeVisible();
   const { participants } = await view(page.request, host.eventId);
   expect(participants[1]).toMatchObject({
     name: "Ana",
-    answers: { [SAT]: "maybe", [SUN]: "maybe" },
+    answers: { [SAT]: "busy", [SUN]: "busy" },
   });
 });
 
@@ -143,7 +180,6 @@ test("a taken name is refused and nothing painted is lost", async ({ page }) => 
   const host = await createEvent(page.request);
   await page.goto(`/e/${host.eventId}`);
   await page.getByLabel("Your name").fill("  hANA ");
-  await choose(page, "Free");
   await slot(page, SAT).click();
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText(/(taken|already)/i).first()).toBeVisible();
@@ -155,7 +191,6 @@ test("a taken name is refused and nothing painted is lost", async ({ page }) => 
 test("a failed save keeps the work, says it is unsaved and can be retried", async ({ page }) => {
   const host = await createEvent(page.request);
   await openAs(page, host);
-  await choose(page, "Free");
   await slot(page, SAT).click();
   await page.context().setOffline(true);
   await page.getByRole("button", { name: "Save" }).click();
@@ -169,7 +204,6 @@ test("a failed save keeps the work, says it is unsaved and can be retried", asyn
 test("a refresh on focus brings in others without losing unsaved changes", async ({ page }) => {
   const host = await createEvent(page.request);
   await openAs(page, host);
-  await choose(page, "Free");
   await slot(page, SAT).click();
   await join(page.request, host.eventId, "Ana", { [SAT]: "busy" });
   await page.evaluate(() => {
@@ -185,8 +219,7 @@ test("a save still works when the host has just removed one of the dates", async
   const host = await createEvent(page.request);
   await page.goto(`/e/${host.eventId}`);
   await page.getByLabel("Your name").fill("Ana");
-  await choose(page, "Free");
-  await page.getByRole("button", { name: "Mark all free" }).click();
+  await markAll(page, "Free");
   const patch = await page.request.patch(`/api/events/${host.eventId}`, {
     headers: { Authorization: `Bearer ${host.token}` },
     data: { dates: [SAT, SUN] },
@@ -211,7 +244,6 @@ test("a date made final mid-edit stops the save and explains why", async ({ page
   const host = await createEvent(page.request);
   await page.goto(`/e/${host.eventId}`);
   await page.getByLabel("Your name").fill("Ana");
-  await choose(page, "Free");
   await slot(page, SAT).click();
   await page.request.put(`/api/events/${host.eventId}/final`, {
     headers: { Authorization: `Bearer ${host.token}` },

@@ -11,6 +11,13 @@ export const ANSWER_WORDS: Record<AnswerLook, string> = {
   none: "Not answered",
 };
 
+/** What a tap turns an answer into: free, maybe, busy, then back to no answer. */
+export function nextAnswer(current: Answer | undefined): Answer | null {
+  if (current === "free") return "maybe";
+  if (current === "maybe") return "busy";
+  return current === "busy" ? null : "free";
+}
+
 export function AnswerGlyph({ answer }: { answer: AnswerLook }) {
   if (answer === "free") return <CheckIcon />;
   if (answer === "maybe") return <TildeIcon />;

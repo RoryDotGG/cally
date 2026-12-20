@@ -59,9 +59,10 @@ the two disagree, stop and ask.
   group link is shown in full above the calendar instead.
 - Who is in and the private link are folded lines under the list. They matter to few people, rarely.
 - A visitor with no token types a name, marks their availability and saves. One save does both.
-- Painting: choose Free, Maybe or Busy, then tap or drag over slots. With day parts, tapping the day
-  itself sets all three parts. There is a way to set every slot at once and to clear an answer.
-  Everything also works with a keyboard and a screen reader.
+- Painting: each tap moves a slot on through free, maybe, busy and not answered. A drag gives every slot
+  it crosses the first one's new answer. With day parts, tapping the day itself moves all three parts
+  together, starting from free if they differ. Mark all as sets or clears every slot at once. Everything
+  also works with a keyboard and a screen reader.
 - An unanswered slot is shown as unanswered, never as Busy.
 - Returning participants can change their name and answers, or leave the event. Once they have
   joined, Save shows only while there is something to save.
