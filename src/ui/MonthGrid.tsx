@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { longDate } from "../lib/dates.ts";
 import { Button } from "./Button.tsx";
-import { addDays, addMonths, dayName, monthName, monthOf, today, weeksOf } from "./calendar.ts";
+import { addDays, addMonths, monthName, monthOf, today, weeksOf } from "./calendar.ts";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons.tsx";
 import { useDragPaint } from "./useDragPaint.ts";
 import type { OnPaint } from "./useDragPaint.ts";
@@ -26,7 +27,7 @@ type MonthGridProps = {
   month: string;
   /** What the grid is for, such as "Dates on offer". The month is added to it. */
   label: string;
-  /** Return null for a day that cannot be used: it shows as plain text and is skipped. */
+  /** Return null for a day that cannot be used: it is disabled and skipped. */
   day: (date: string) => GridDay | null;
   /** Runs for each day tapped, dragged over, or passed with Shift and an arrow key. */
   onPaint: OnPaint;
@@ -107,7 +108,13 @@ export function MonthGrid(props: MonthGridProps) {
     const number = Number(date.slice(8));
     const details = day(date);
     const isToday = date === today();
-    if (!details) return <span className={isToday ? "day-today" : undefined}>{number}</span>;
+    if (!details) {
+      return (
+        <button type="button" className="day" disabled aria-label={longDate(date)}>
+          <span className={isToday ? "day-today" : undefined}>{number}</span>
+        </button>
+      );
+    }
     return (
       <button
         type="button"
@@ -116,7 +123,7 @@ export function MonthGrid(props: MonthGridProps) {
         tabIndex={date === tabStop ? 0 : -1}
         aria-pressed={details.pressed}
         aria-current={isToday ? "date" : undefined}
-        aria-label={details.label ? `${dayName(date)}, ${details.label}` : dayName(date)}
+        aria-label={details.label ? `${longDate(date)}, ${details.label}` : longDate(date)}
         onClick={() => onPaint(date, true)}
         onFocus={() => setActive(date)}
         onKeyDown={(event) => handleKeyDown(event, date)}

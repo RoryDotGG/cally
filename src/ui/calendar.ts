@@ -41,13 +41,5 @@ const monthFormat = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
-const dayFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 export const monthName = (month: string) => monthFormat.format(utc(`${month}-01`));
-export const dayName = (iso: string) => dayFormat.format(utc(iso));

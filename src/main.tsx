@@ -5,6 +5,7 @@ import "@fontsource/cal-sans/400.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/ui.css";
+import "./styles/pages.css";
 import { App } from "./App.tsx";
 
 const root = document.getElementById("root");
