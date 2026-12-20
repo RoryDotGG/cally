@@ -122,6 +122,9 @@ JSON, under `/api`. Auth is `Authorization: Bearer <token>`. Errors use `ErrorBo
 the event's title and host, safely escaped, and marks the page `noindex`. Responses set
 `Referrer-Policy: no-referrer` and a sensible Content Security Policy.
 
+Every page shares one preview image, `/og.png`, which shows no event's details. The Worker turns its
+address into an absolute one on the domain the page was asked for, as link previews need.
+
 On Cloudflare, plain `http` requests are redirected to `https`, and browsers are told to remember it.
 
 ## Not in v1

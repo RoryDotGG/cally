@@ -13,6 +13,21 @@ it("puts the event's title and host in the link preview", async () => {
   expect(page.match(/name="description"/g)).toHaveLength(1);
 });
 
+it.each(["/", "/new", "/e/nope"])("gives the preview at %s an absolute image", async (path) => {
+  const page = await (await call("GET", path)).text();
+  expect(page).toContain('<meta property="og:image" content="https://cally.test/og.png"');
+  expect(page).toContain('<meta name="twitter:card" content="summary_large_image"');
+});
+
+it("keeps the image and one of each preview tag on an event page", async () => {
+  const { eventId } = await create();
+  const page = await (await call("GET", `/e/${eventId}`)).text();
+  expect(page).toContain('content="https://cally.test/og.png"');
+  for (const tag of ["og:type", "og:site_name", "og:title", "og:description", "og:image"]) {
+    expect(page.match(new RegExp(`property="${tag}"`, "g"))).toHaveLength(1);
+  }
+});
+
 it("sends private, uncached pages with the headers of the static app", async () => {
   const { eventId } = await create();
   const { headers } = await call("GET", `/e/${eventId}`);

@@ -34,7 +34,7 @@ export function NewEventPage() {
   const errors = { ...failure?.fields, ...(tried ? problems : {}) };
 
   useEffect(() => {
-    document.title = "New event | Cally";
+    document.title = "New event · Cally";
     // Coming back with the Back button can restore this page as it was left: still creating.
     const wake = () => setBusy(false);
     window.addEventListener("pageshow", wake);

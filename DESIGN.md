@@ -189,6 +189,23 @@ nobody meets it while looking for the other. Never offer the share sheet for the
 | `Dialog`                         | Native `<dialog>`. Put the way out first. It does not close on an outside tap, which could lose edits.                                               |
 | `MonthGrid`, `useDragPaint`      | Weeks start on Monday. Several months make one calendar, cut to the weeks in use. The caller decides what a day looks like and says.                 |
 
+## Brand
+
+- **The mark** is four days, one of them the day: three paper tiles (`--line-soft`) and one green
+  (`--free`), 10px squares with 3px corners on a 24px grid. `CallyMark` in `src/ui/icons.tsx` and
+  `public/favicon.svg` are the same drawing. Never add an outline or another colour to it.
+- **The wordmark** is the mark, 8px, then "Cally" in Cal Sans.
+- **The name** is "Cally", never "cally" or "CALLY". Page titles are "New event · Cally".
+- **The link preview** (`public/og.png`, 1200 by 630) is the home page in small: the wordmark, the
+  headline and the example card with its best date. Every page uses it, event pages included, so it
+  never shows an event's details. The event's title and host go in the preview's text instead.
+- **App icons** are the mark on the cream page, within the central 80%, so the rounded and circular
+  masks on phones never cut it. The browser bar is cream too (`theme-color`).
+- **The GitHub social preview** (`docs/social-preview.png`, 1280 by 640) is the same picture. It is
+  uploaded by hand in the repository's settings.
+- These images are drawn in HTML in `scripts/brand/`, from the real tokens, tiles and faces. Change
+  the HTML, run `npm run brand` and commit the PNGs. Never edit a PNG by hand.
+
 ## Words
 
 - UK English, short sentences, the words a friend would use. No exclamation marks, emoji or jargon.

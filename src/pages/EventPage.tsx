@@ -110,7 +110,7 @@ function Ready({ eventId, state, store }: ReadyProps) {
   const [finalError, setFinalError] = useState("");
 
   useEffect(() => {
-    document.title = `${event.title} | Cally`;
+    document.title = `${event.title} · Cally`;
   }, [event.title]);
 
   useEffect(() => {

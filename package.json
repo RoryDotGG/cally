@@ -13,6 +13,7 @@
     "types": "wrangler types",
     "typecheck": "npm run types && tsc -p tsconfig.app.json && tsc -p tsconfig.worker.json && tsc -p e2e/tsconfig.json",
     "lint": "oxlint",
+    "brand": "node scripts/brand/render.mjs",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test": "vitest run",

@@ -75,15 +75,16 @@ migrations, deploys, and checks that the live site serves the new build and can 
 
 ## How it fits together
 
-| Path            | What is there                                            |
-| --------------- | -------------------------------------------------------- |
-| `SPEC.md`       | What Cally does, and the API                             |
-| `DESIGN.md`     | How it looks and sounds, and why                         |
-| `shared/`       | Data shapes, limits and date ranking, used by both sides |
-| `worker/`       | The API and link previews, on [Hono](https://hono.dev)   |
-| `src/`          | The React app                                            |
-| `migrations/`   | The D1 schema                                            |
-| `test/`, `e2e/` | API and ranking tests, and browser tests                 |
+| Path             | What is there                                                   |
+| ---------------- | --------------------------------------------------------------- |
+| `SPEC.md`        | What Cally does, and the API                                    |
+| `DESIGN.md`      | How it looks and sounds, and why                                |
+| `shared/`        | Data shapes, limits and date ranking, used by both sides        |
+| `worker/`        | The API and link previews, on [Hono](https://hono.dev)          |
+| `src/`           | The React app                                                   |
+| `migrations/`    | The D1 schema                                                   |
+| `scripts/brand/` | The link preview and app icons, drawn in HTML (`npm run brand`) |
+| `test/`, `e2e/`  | API and ranking tests, and browser tests                        |
 
 ## Licence
 
