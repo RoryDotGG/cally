@@ -1,4 +1,6 @@
+import type { Locator } from "@playwright/test";
 import {
+  alert,
   bestDates,
   choose,
   createEvent,
@@ -93,30 +95,26 @@ test("set all, then clear one answer", async ({ page }) => {
 test("joining, painting and saving works with the keyboard alone", async ({ page }) => {
   const host = await createEvent(page.request);
   await page.goto(`/e/${host.eventId}`);
-  const tabTo = async (isThere: () => Promise<boolean>) => {
+  const focused = () => page.locator(":focus");
+  const tabTo = async (target: Locator) => {
     for (let i = 0; i < 60; i += 1) {
-      if (await isThere()) return;
+      if ((await focused().and(target).count()) === 1) return;
       await page.keyboard.press("Tab");
     }
-    throw new Error("Tab never reached it");
+    throw new Error(`Tab never reached ${target}`);
   };
-  const focused = (selector: string) => async () => page.locator(`${selector}:focus`).isVisible();
-  await page.getByRole("heading", { level: 1 }).waitFor();
-  await tabTo(focused("input[type=text], input:not([type])"));
+  await tabTo(page.getByLabel("Your name"));
   await page.keyboard.type("Ana");
-  await tabTo(focused("input[type=radio], [role=radio]"));
+  await tabTo(page.getByRole("radio", { name: "Free" }));
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "Maybe" })).toBeChecked();
-  await tabTo(focused("[role=grid] button, button[role=gridcell]"));
-  await expect(slot(page, SAT)).toBeFocused();
+  await tabTo(slot(page, SAT));
   await page.keyboard.press("Space");
   await expectSlot(page, "maybe", SAT);
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
   await expectSlot(page, "maybe", SUN);
-  await tabTo(async () =>
-    page.getByRole("button", { name: "Save" }).evaluate((b) => b === document.activeElement),
-  );
+  await tabTo(page.getByRole("button", { name: "Save" }));
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status").filter({ hasText: /saved/i })).toBeVisible();
   const { participants } = await view(page.request, host.eventId);
@@ -146,7 +144,7 @@ test("a failed save keeps the work, says it is unsaved and can be retried", asyn
   await slot(page, SAT).click();
   await page.context().setOffline(true);
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(alert(page)).toBeVisible();
   await expect(page.getByText("Unsaved changes")).toBeVisible();
   await expectSlot(page, "free", SAT);
   await page.context().setOffline(false);

@@ -1,4 +1,4 @@
-import { dayName, drag, expect, test, MON, NEXT_SAT, SAT, SUN } from "./app.ts";
+import { alert, dayName, drag, expect, test, MON, NEXT_SAT, SAT, SUN } from "./app.ts";
 import type { Page } from "@playwright/test";
 
 const pick = (page: Page, date: string) =>
@@ -60,7 +60,7 @@ test("a failed create keeps the whole form", async ({ page }) => {
   await pick(page, SAT).click();
   await page.context().setOffline(true);
   await page.getByRole("button", { name: "Create event" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(alert(page)).toBeVisible();
   await expect(page.getByLabel("Event name")).toHaveValue("Weekend away");
   await page.context().setOffline(false);
   await page.getByRole("button", { name: "Create event" }).click();
