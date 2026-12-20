@@ -9,6 +9,7 @@ import {
   openAs,
   save,
   test,
+  unfold,
   view,
   SAT,
   SUN,
@@ -37,7 +38,6 @@ test("a private link moves you to another device and leaves the address bar", as
   await openAs(phone, ana);
   const link = await phone.getByLabel("Private link").inputValue();
   expect(link).toContain(`/e/${host.eventId}#key=${ana.token}`);
-  expect(await phone.getByLabel("Group link").inputValue()).not.toContain("key");
 
   const laptop = await person();
   const sent: string[] = [];
@@ -136,6 +136,7 @@ test("a friend has no host controls, on the page or through the API", async ({ p
   const ben = await join(page.request, host.eventId, "Ben");
   const stranger = await createEvent(page.request, { title: "Another event" });
   await openAs(page, ana);
+  await unfold(page, "Who is in");
   await expect(page.getByRole("button", { name: "Leave event" })).toBeVisible();
   const controls = /edit event|make final|reopen|delete event|^remove /i;
   await expect(page.getByRole("button", { name: controls })).toHaveCount(0);
@@ -171,4 +172,37 @@ test("nobody's key or hash is ever in what the API shows", async ({ page }) => {
   expect(body).not.toContain(ana.token);
   expect(body).not.toMatch(/token|hash/i);
   expect(response.headers()["cache-control"]).toBe("no-store");
+});
+
+test("the link in the header is the group link, never the private one", async ({ page }) => {
+  const host = await createEvent(page.request);
+  const ana = await join(page.request, host.eventId, "Ana");
+  await page.addInitScript(() => {
+    const copied: string[] = [];
+    Object.assign(window, { copied });
+    Object.defineProperty(navigator, "share", { value: undefined });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text: string) => void copied.push(text) },
+    });
+  });
+  await openAs(page, ana);
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Link copied" })).toBeAttached();
+  const copied = await page.evaluate(() => (window as unknown as { copied: string[] }).copied);
+  expect(copied).toEqual([new URL(`/e/${host.eventId}`, page.url()).href]);
+});
+
+test("when copying is blocked the group link is shown to copy by hand", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: () => Promise.reject(new Error("Blocked")) },
+    });
+  });
+  await page.goto(`/e/${host.eventId}`);
+  await page.getByRole("button", { name: "Copy link" }).click();
+  const dialog = page.getByRole("dialog", { name: "Copy this link" });
+  await expect(dialog.getByLabel("Group link")).toHaveValue(new RegExp(`/e/${host.eventId}$`));
+  await expectAccessible(page);
 });

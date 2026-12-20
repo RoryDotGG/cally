@@ -46,3 +46,12 @@ export function checkEvent(
   }
   return errors;
 }
+
+const FIRST_INVALID = '[aria-invalid="true"], [data-invalid] [data-paint][tabindex="0"]';
+
+export function focusFirstError(form: HTMLFormElement | null) {
+  const control = form?.querySelector<HTMLElement>(FIRST_INVALID);
+  // Nothing inside closed details can take focus.
+  control?.closest("details")?.setAttribute("open", "");
+  control?.focus();
+}

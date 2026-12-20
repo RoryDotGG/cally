@@ -11,12 +11,8 @@ export function Card({ as: Tag = "div", tone = "plain", className = "", ...rest 
   return <Tag {...rest} className={`card ${className}`} data-tone={tone} />;
 }
 
-export function Badge({ solid = false, children }: { solid?: boolean; children: ReactNode }) {
-  return (
-    <span className="badge" data-tone={solid ? "solid" : "plain"}>
-      {children}
-    </span>
-  );
+export function Badge({ children }: { children: ReactNode }) {
+  return <span className="badge">{children}</span>;
 }
 
 type NoticeProps = { tone?: "polite" | "alert"; children?: ReactNode };

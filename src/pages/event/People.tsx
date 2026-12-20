@@ -1,22 +1,13 @@
 import { useState } from "react";
 import type { EventView, Participant, SlotKey } from "../../../shared/contract.ts";
 import { Button } from "../../ui/Button.tsx";
-import { Badge, Card } from "../../ui/Surface.tsx";
+import { Disclosure } from "../../ui/Disclosure.tsx";
+import { Badge } from "../../ui/Surface.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { findMe } from "./draft.ts";
 import type { EventStore } from "./store.ts";
 import { isolate } from "./verdict.ts";
 import { ShortList } from "./Who.tsx";
-
-function summary({ answers }: Participant, slots: SlotKey[]): string {
-  const given = slots.map((slot) => answers[slot] ?? "not answered");
-  const count = (state: string) => given.filter((value) => value === state).length;
-  if (count("not answered") === slots.length) return "Has not answered yet";
-  return ["free", "maybe", "busy", "not answered"]
-    .filter((state) => count(state) > 0)
-    .map((state) => `${count(state)} ${state}`)
-    .join(", ");
-}
 
 type PeopleProps = { view: EventView; slots: SlotKey[]; store: EventStore };
 
@@ -24,15 +15,27 @@ export function People({ view, slots, store }: PeopleProps) {
   const [leaving, setLeaving] = useState(false);
   const [removing, setRemoving] = useState<Participant | null>(null);
   const me = findMe(view);
+  const { participants } = view;
+  const isWaiting = ({ answers }: Participant) => !slots.some((slot) => answers[slot]);
+  const waiting = participants.filter(isWaiting).length;
+  const alone = participants.length === 1;
 
   return (
-    <Card as="section" aria-labelledby="people" className="stack">
-      <h2 id="people" tabIndex={-1}>
-        Who is in
-      </h2>
+    <Disclosure
+      id="people"
+      summary={
+        <>
+          <strong>Who is in</strong>
+          <span className="field-hint">
+            {alone ? "1 person" : `${participants.length} people`}
+            {waiting > 0 && (alone ? ", yet to answer" : `, ${waiting} yet to answer`)}
+          </span>
+        </>
+      }
+    >
       <ShortList
-        className="people"
-        items={view.participants}
+        className="rows people"
+        items={participants}
         limit={10}
         noun="people"
         render={(person) => (
@@ -42,7 +45,7 @@ export function People({ view, slots, store }: PeopleProps) {
                 <bdi>{person.name}</bdi> {person.isHost && <Badge>Host</Badge>}{" "}
                 {person === me && <Badge>You</Badge>}
               </p>
-              <p className="field-hint">{summary(person, slots)}</p>
+              {isWaiting(person) && <p className="field-hint">Has not answered yet</p>}
             </div>
             {me?.isHost && person !== me && (
               <Button variant="quiet" onClick={() => setRemoving(person)}>
@@ -85,6 +88,6 @@ export function People({ view, slots, store }: PeopleProps) {
       >
         <p>Their answers are deleted. They can join again if they still have the group link.</p>
       </ConfirmDialog>
-    </Card>
+    </Disclosure>
   );
 }

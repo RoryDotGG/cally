@@ -1,5 +1,4 @@
 import type { RankedWindow } from "../../../shared/rank.ts";
-import { shortWindow } from "../../lib/dates.ts";
 
 const list = new Intl.ListFormat("en-GB", { type: "conjunction" });
 /** Past this many names a sentence stops being readable. */
@@ -13,8 +12,8 @@ export function nameList(names: string[]): string {
 /** Keeps a name's text direction to itself when it is put into a sentence. */
 export const isolate = (name: string) => `\u2068${name}\u2069`;
 
-/** The state of play in one or two plain sentences, for the top of the ranking. */
-export function verdict(ranked: RankedWindow[], nameOf: (id: string) => string): string {
+/** Where the group stands, in one sentence. The list under it has the dates and names. */
+export function verdict(ranked: RankedWindow[]): string {
   const best = ranked[0];
   if (!best) return "The length of this plan does not fit the dates on offer.";
   const people = best.free.length + best.maybe.length + best.busy.length + best.unanswered.length;
@@ -24,23 +23,25 @@ export function verdict(ranked: RankedWindow[], nameOf: (id: string) => string):
       ? "Nobody can make any of these dates yet."
       : "No answers yet. The best dates show here as people reply.";
   }
-  if (people === 1)
-    return "Only one person has answered so far. Share the group link to hear more.";
-
-  const date = shortWindow(best.slots);
+  if (people === 1) return "Only one person has answered so far.";
   if (best.everyone) {
     const count = ranked.filter((window) => window.everyone).length;
-    return count === 1
-      ? `${date} works for everyone.`
-      : `${count} dates work for everyone. ${date} is the best of them.`;
+    return count === 1 ? "1 date works for everyone." : `${count} dates work for everyone.`;
   }
-  const named = (id: string) => isolate(nameOf(id));
-  const missing = [
-    best.busy.length > 0 && `${nameList(best.busy.map(named))} busy`,
-    best.unanswered.length > 0 && `${nameList(best.unanswered.map(named))} yet to answer`,
-  ].filter((part) => part !== false);
-  const opening = ranked.some((window) => window.unanswered.length > 0)
+  return ranked.some((window) => window.unanswered.length > 0)
     ? "No date works for everyone yet."
     : "No date works for everyone.";
-  return `${opening} ${date} comes closest, with ${missing.join(" and ")}.`;
+}
+
+/** Only the people who are not simply free: "Ana maybe, Ben busy, Tom not answered". */
+export function exceptions(window: RankedWindow, nameOf: (id: string) => string): string {
+  const said = [
+    ["maybe", "maybe"],
+    ["busy", "busy"],
+    ["unanswered", "not answered"],
+  ] as const;
+  const parts = said
+    .filter(([state]) => window[state].length > 0)
+    .map(([state, word]) => `${nameList(window[state].map((id) => isolate(nameOf(id))))} ${word}`);
+  return parts.join(", ") || "Everyone is free";
 }

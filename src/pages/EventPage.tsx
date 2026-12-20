@@ -3,8 +3,9 @@ import type { SlotKey } from "../../shared/contract.ts";
 import { rankWindows, slotsFor } from "../../shared/rank.ts";
 import { isRemembered } from "../lib/identity.ts";
 import { Button, ButtonLink } from "../ui/Button.tsx";
-import { Notice, Page } from "../ui/Surface.tsx";
-import { BestDates } from "./event/BestDates.tsx";
+import { Disclosure } from "../ui/Disclosure.tsx";
+import { Card, Notice, Page } from "../ui/Surface.tsx";
+import { BestDates, Ranking } from "./event/BestDates.tsx";
 import { focusOn } from "./event/ConfirmDialog.tsx";
 import { Details } from "./event/Details.tsx";
 import { findMe, isDirty, VISITOR, withDraft } from "./event/draft.ts";
@@ -13,9 +14,8 @@ import { FinalDate } from "./event/FinalDate.tsx";
 import { HostControls } from "./event/HostControls.tsx";
 import { IdentityDialog } from "./event/IdentityDialog.tsx";
 import { MyAnswers } from "./event/MyAnswers.tsx";
-import { Overview } from "./event/Overview.tsx";
 import { People } from "./event/People.tsx";
-import { ShareGroup, ShareSelf } from "./event/Share.tsx";
+import { ShareButton, ShareGroup, ShareSelf } from "./event/Share.tsx";
 import { createEventStore, type EventState, type EventStore } from "./event/store.ts";
 import { Toast } from "./event/Toast.tsx";
 
@@ -134,11 +134,16 @@ function Ready({ eventId, state, store }: ReadyProps) {
     return problem;
   }
 
-  const share = <ShareGroup eventId={eventId} title={event.title} isFinal={isFinal} />;
   // Nothing else matters until somebody else has the link.
   const shareFirst = view.participants.length === 1 && me !== null && !isFinal;
+  const actions = (
+    <div className="header-actions">
+      {me?.isHost && <HostControls event={event} store={store} />}
+      {!shareFirst && <ShareButton eventId={eventId} title={event.title} />}
+    </div>
+  );
   return (
-    <Page headerAction={<ButtonLink href="#share">Share</ButtonLink>}>
+    <Page headerAction={actions} width={isFinal ? "narrow" : "wide"}>
       <div className="event">
         <Details view={view} />
         <Notice>{state.notice}</Notice>
@@ -163,28 +168,29 @@ function Ready({ eventId, state, store }: ReadyProps) {
             the event.
           </Notice>
         )}
-        {shareFirst && share}
-        <div className="event-columns">
-          {!isFinal && (
-            <MyAnswers state={state} store={store} slots={slots} dirty={dirty} best={ranked[0]} />
-          )}
-          <div className="stack event-results">
+        {shareFirst && <ShareGroup eventId={eventId} title={event.title} />}
+        <div className={isFinal ? undefined : "event-columns"}>
+          {!isFinal && <MyAnswers state={state} store={store} slots={slots} dirty={dirty} />}
+          <div className="stack">
             <Notice tone="alert">{finalError}</Notice>
-            <BestDates
-              ranked={ranked}
-              nameOf={nameOf}
-              isFinal={isFinal}
-              unsaved={dirty && !isFinal}
-              onFinal={me?.isHost && !isFinal ? (slot) => void makeFinal(slot) : undefined}
-            />
-            <People view={view} slots={slots} store={store} />
+            {!isFinal && (
+              <BestDates
+                ranked={ranked}
+                nameOf={nameOf}
+                unsaved={dirty}
+                onFinal={me?.isHost ? (slot) => void makeFinal(slot) : undefined}
+              />
+            )}
+            <Card className="event-more">
+              {isFinal && (
+                <Disclosure summary={<strong>How the dates compared</strong>}>
+                  <Ranking ranked={ranked} nameOf={nameOf} />
+                </Disclosure>
+              )}
+              <People view={view} slots={slots} store={store} />
+              {token && me && <ShareSelf eventId={eventId} token={token} isHost={me.isHost} />}
+            </Card>
           </div>
-          <Overview event={event} participants={participants} nameOf={nameOf} />
-        </div>
-        <div className="event-extras">
-          {!shareFirst && share}
-          {token && me && <ShareSelf eventId={eventId} token={token} isHost={me.isHost} />}
-          {me?.isHost && <HostControls event={event} store={store} />}
         </div>
         <IdentityDialog eventId={eventId} choice={state.choice} store={store} />
         <Toast message={state.status} />

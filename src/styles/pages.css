@@ -62,6 +62,10 @@
   font-size: var(--size-display);
 }
 
+.home-pitch .field-hint {
+  max-width: 34rem;
+}
+
 .lead {
   max-width: 34rem;
   font-size: 1.125rem;
@@ -90,34 +94,10 @@
   font-weight: 500;
 }
 
-.home-notes {
-  display: grid;
-  gap: var(--space-6);
-  padding: var(--space-12) var(--space-2) 0;
-}
-
-.home-notes ol {
-  display: grid;
-  gap: var(--space-6);
-  list-style: none;
-}
-
-.home-notes li p,
-.home-privacy {
-  max-width: 40rem;
-  color: var(--text-secondary);
-}
-
 @media (min-width: 48rem) {
   .page-intro,
-  .home-pitch,
-  .home-notes {
+  .home-pitch {
     padding-inline: 0;
-  }
-
-  .home-notes ol {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-8);
   }
 }
 
@@ -127,9 +107,5 @@
     gap: var(--space-12);
     align-items: center;
     padding-top: var(--space-12);
-  }
-
-  .home-notes {
-    padding-top: var(--space-24);
   }
 }

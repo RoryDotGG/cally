@@ -7,6 +7,7 @@ import {
   save,
   slot,
   test,
+  unfold,
   NEXT_SAT,
   SAT,
   SUN,
@@ -25,6 +26,7 @@ test("a host and two friends settle on the date that suits everyone", async ({ p
   await expect(host).toHaveURL(/\/new$/);
   await host.getByLabel("Your name").fill("Hana");
   await host.getByLabel("Event name").fill("Board games at mine");
+  await unfold(host, "Place, details and length");
   await host.getByLabel(/^Details/).fill("Bring a game you can explain.");
   await host.getByLabel(/^Place/).fill("Flat 3");
   for (const date of [SAT, SUN, NEXT_SAT]) await pick(host, date).click();

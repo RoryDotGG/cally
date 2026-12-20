@@ -51,7 +51,7 @@ function Example() {
       </div>
       <Segmented label="Mark as" options={BRUSHES} value={brush} onChange={setBrush} />
       <MonthGrid
-        month={month}
+        months={[month]}
         label="Your answers"
         day={(date) => {
           if (!dates.includes(date)) return null;
@@ -95,7 +95,7 @@ function Example() {
 
 export function HomePage() {
   return (
-    <Page headerAction={<ButtonLink href="/new">New event</ButtonLink>}>
+    <Page>
       <div className="home">
         <div className="home-pitch">
           <h1>Find the date that works for everyone</h1>
@@ -106,30 +106,14 @@ export function HomePage() {
           <ButtonLink href="/new" variant="primary">
             Set up an event
           </ButtonLink>
+          <p className="field-hint">
+            Works for whole days, parts of the day and weekends away. Anyone with an event’s link
+            can see its details, names and answers, so share it only with the people you are
+            inviting.
+          </p>
         </div>
         <Example />
       </div>
-      <section className="home-notes" aria-labelledby="how">
-        <h2 id="how">How it goes</h2>
-        <ol>
-          <li>
-            <h3>You offer dates</h3>
-            <p>Whole days, or mornings, afternoons and evenings. A weekend away works too.</p>
-          </li>
-          <li>
-            <h3>Friends mark theirs</h3>
-            <p>Free, maybe or busy. They add a name, not an account.</p>
-          </li>
-          <li>
-            <h3>You pick the day</h3>
-            <p>Cally ranks the dates and names who would miss out. You make the final call.</p>
-          </li>
-        </ol>
-        <p className="home-privacy">
-          Anyone with an event’s link can see its details, names and answers, so share it only with
-          the people you are inviting.
-        </p>
-      </section>
     </Page>
   );
 }

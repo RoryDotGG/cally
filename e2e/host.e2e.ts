@@ -7,6 +7,7 @@ import {
   openAs,
   slot,
   test,
+  unfold,
   view,
   NEXT_SAT,
   SAT,
@@ -54,6 +55,7 @@ test("removing a person asks first, and they can join again", async ({ person })
   const host = await createEvent(page.request);
   const ana = await join(page.request, host.eventId, "Ana", ANSWERS);
   await openAs(page, host);
+  await unfold(page, "Who is in");
   const remove = page.getByRole("button", { name: "Remove Ana" });
   await remove.click();
   await page
@@ -78,6 +80,7 @@ test("a friend can leave", async ({ page }) => {
   const host = await createEvent(page.request);
   const ana = await join(page.request, host.eventId, "Ana", ANSWERS);
   await openAs(page, ana);
+  await unfold(page, "Who is in");
   await page.getByRole("button", { name: "Leave event" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /leave/i }).click();
   await expect(page.getByLabel("Your name")).toHaveValue("");
@@ -90,9 +93,10 @@ test("deleting asks first, then the link is dead for everyone", async ({ person 
   const page = await person();
   const host = await createEvent(page.request);
   await openAs(page, host);
+  await page.getByRole("button", { name: "Edit event" }).click();
   await page.getByRole("button", { name: "Delete event" }).click();
   await page
-    .getByRole("dialog")
+    .getByRole("dialog", { name: "Delete this event?" })
     .getByRole("button", { name: /delete/i })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Event deleted");
@@ -100,4 +104,13 @@ test("deleting asks first, then the link is dead for everyone", async ({ person 
   const friend = await person();
   await friend.goto(`/e/${host.eventId}`);
   await expect(friend.getByLabel("Your name")).toBeHidden();
+});
+
+test("the host can settle on a date before anyone has answered", async ({ page }) => {
+  await openAs(page, await createEvent(page.request));
+  await expect(bestDates(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Show all 3 dates" }).click();
+  await unfold(page, dayName(SUN));
+  await page.getByRole("button", { name: new RegExp(`Make final.*${dayName(SUN)}`) }).click();
+  await expect(page.getByRole("region", { name: "Final date" })).toContainText(dayName(SUN));
 });

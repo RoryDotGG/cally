@@ -39,8 +39,7 @@ export const PART_LABELS: Record<Part, string> = {
   evening: "Evening",
 };
 
-export function durationLabel(duration: Duration): string {
-  if (!duration) return "Length not decided yet";
+export function durationLabel(duration: NonNullable<Duration>): string {
   const unit = duration.value === 1 ? duration.unit.slice(0, -1) : duration.unit;
   return `About ${duration.value} ${unit}`;
 }

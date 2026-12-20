@@ -137,6 +137,10 @@ export const alert = (page: Page) => page.getByRole("alert").filter({ hasText: /
 export const bestDates = (page: Page) =>
   page.getByRole("region", { name: "Best dates" }).getByRole("listitem");
 
+/** Opens a folded line, such as "Who is in". */
+export const unfold = (page: Page, name: string | RegExp) =>
+  page.locator("summary").filter({ hasText: name }).click();
+
 /** Drags the way the device does: a finger on the phone project, a mouse on the desktop one. */
 export async function drag(page: Page, from: string, to: string, find = slot, touch = false) {
   await find(page, from).scrollIntoViewIfNeeded();

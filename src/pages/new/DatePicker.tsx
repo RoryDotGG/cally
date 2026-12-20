@@ -55,7 +55,7 @@ export function DatePicker({ dates, onChange, error }: DatePickerProps) {
       </p>
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
       <MonthGrid
-        month={month}
+        months={[month]}
         onMonthChange={setMonth}
         minMonth={firstMonth}
         label="Dates on offer"

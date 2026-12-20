@@ -4,31 +4,34 @@ import { type EventDetails, updateEventInput } from "../../../shared/contract.ts
 import type { ApiError } from "../../lib/api.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Dialog } from "../../ui/Dialog.tsx";
-import { Card, Notice } from "../../ui/Surface.tsx";
-import { checkEvent } from "../new/checkEvent.ts";
+import { Notice } from "../../ui/Surface.tsx";
+import { checkEvent, focusFirstError } from "../new/checkEvent.ts";
 import { EventFields, type EventFieldsValue } from "../new/EventFields.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import type { EventStore } from "./store.ts";
 
 type HostProps = { event: EventDetails; store: EventStore };
 
+/** The host's way to change or delete the event. Choosing the date happens in the ranking. */
 export function HostControls({ event, store }: HostProps) {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   return (
-    <section aria-labelledby="host-controls" className="stack">
-      <h2 id="host-controls">Host controls</h2>
-      <Card className="stack">
-        <p className="field-hint">Only you can see these. To choose a date, use Best dates.</p>
-        <div className="button-row">
-          <Button onClick={() => setEditing(true)}>Edit event</Button>
-          <Button variant="destructive" onClick={() => setDeleting(true)}>
+    <>
+      <Button onClick={() => setEditing(true)}>Edit event</Button>
+      <Dialog open={editing} onClose={() => setEditing(false)} title="Edit event">
+        <EditForm event={event} store={store} onClose={() => setEditing(false)} />
+        <div className="dialog-footer">
+          <Button
+            variant="destructive"
+            onClick={() => {
+              setEditing(false);
+              setDeleting(true);
+            }}
+          >
             Delete event
           </Button>
         </div>
-      </Card>
-      <Dialog open={editing} onClose={() => setEditing(false)} title="Edit event">
-        <EditForm event={event} store={store} onClose={() => setEditing(false)} />
       </Dialog>
       <ConfirmDialog
         open={deleting}
@@ -40,11 +43,9 @@ export function HostControls({ event, store }: HostProps) {
       >
         <p>The event and everyone's answers are deleted for good. This cannot be undone.</p>
       </ConfirmDialog>
-    </section>
+    </>
   );
 }
-
-const FIRST_INVALID = '[aria-invalid="true"], [data-invalid] [data-paint][tabindex="0"]';
 
 /** Mounted each time the dialog opens, so it always starts from what is saved. */
 function EditForm({ event, store, onClose }: HostProps & { onClose: () => void }) {
@@ -62,8 +63,6 @@ function EditForm({ event, store, onClose }: HostProps & { onClose: () => void }
   const problems = checkEvent(updateEventInput, value, event.granularity);
   const errors = { ...failure?.fields, ...(tried ? problems : {}) };
 
-  const focusFirstError = () => form.current?.querySelector<HTMLElement>(FIRST_INVALID)?.focus();
-
   async function submit(submitted: SubmitEvent<HTMLFormElement>) {
     submitted.preventDefault();
     if (busy) return;
@@ -71,7 +70,7 @@ function EditForm({ event, store, onClose }: HostProps & { onClose: () => void }
       setTried(true);
       setFailure(null);
     });
-    if (Object.keys(problems).length > 0) return focusFirstError();
+    if (Object.keys(problems).length > 0) return focusFirstError(form.current);
     setBusy(true);
     const problem = await store.update(value);
     if (!problem) return onClose();
@@ -79,7 +78,7 @@ function EditForm({ event, store, onClose }: HostProps & { onClose: () => void }
       setBusy(false);
       setFailure(problem);
     });
-    focusFirstError();
+    focusFirstError(form.current);
   }
 
   return (
