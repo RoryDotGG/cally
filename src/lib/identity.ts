@@ -61,16 +61,18 @@ export function rememberCreated({ eventId, token }: Joined): string {
 /**
  * If the address is a private link, take its token and leave the safe group link in the address bar.
  * The token it replaces is set aside, so a broken or malicious link cannot lock someone out.
+ * Returns whether there was a new token to take.
  */
-export function takeTokenFromAddress(eventId: string): void {
-  if (!location.hash.startsWith("#key=")) return;
+export function takeTokenFromAddress(eventId: string): boolean {
+  if (!location.hash.startsWith("#key=")) return false;
   const token = location.hash.slice("#key=".length);
   history.replaceState(history.state, "", location.pathname + location.search);
-  if (!/^[\w-]{16,200}$/.test(token)) return;
+  if (!/^[\w-]{16,200}$/.test(token)) return false;
   const current = getToken(eventId);
-  if (current === token) return;
+  if (current === token) return false;
   if (current) write(previousKey(eventId), current);
   write(currentKey(eventId), token);
+  return true;
 }
 
 /** The API recognised the token, so whatever it replaced is no longer needed. */

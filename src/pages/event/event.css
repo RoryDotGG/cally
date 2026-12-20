@@ -1,0 +1,312 @@
+/* The event page. Tokens and shared components come from src/styles. */
+.event,
+.stack,
+.event-aside {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+.stack > *,
+.event > * {
+  min-width: 0;
+}
+
+/* Live regions stay mounted while empty and must not leave a gap. */
+.event :is([role="status"], [role="alert"]):empty {
+  position: absolute;
+}
+
+.event-details {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-2) var(--space-2);
+}
+
+.event-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  list-style: none;
+  color: var(--text-secondary);
+}
+
+.event-description {
+  max-width: 42.5rem;
+  white-space: pre-line;
+}
+
+.event-columns {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 60rem) {
+  .event-details {
+    padding: var(--space-8) 0 var(--space-4);
+  }
+
+  .event-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+}
+
+/* My answers */
+.brush,
+.months {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.months {
+  gap: var(--space-6);
+}
+
+.brush-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.brush-help .button {
+  flex: none;
+}
+
+.parts-table th[scope="row"] {
+  height: 3rem;
+  padding: 0;
+  color: var(--text);
+  font-size: var(--size-small);
+  text-align: start;
+}
+
+.parts-table td,
+.parts-table th {
+  height: 3rem;
+}
+
+.parts-table thead th {
+  height: auto;
+}
+
+.parts-table thead th:first-child {
+  width: 31%;
+  text-align: start;
+}
+
+.parts-table th .tile {
+  align-items: flex-start;
+  padding-inline: var(--space-2);
+  font-size: var(--size-small);
+}
+
+/* Keeps its place in the form while the bar itself is pinned, so nothing jumps. */
+.save-bar {
+  min-height: var(--touch);
+}
+
+.save-bar-inner,
+.save-bar-text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.save-bar-text {
+  gap: 0;
+  min-width: 0;
+}
+
+.save-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+.save-bar-text {
+  flex: 1;
+}
+
+.save-bar-state {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.save-bar[data-pinned] .save-bar-inner {
+  position: fixed;
+  z-index: 1;
+  inset: auto 0 0;
+  padding: var(--space-3) max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 -4px 8px rgb(36 36 36 / 5%);
+}
+
+.save-bar[data-pinned] .save-bar-inner > * {
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+}
+
+:root:has(.save-bar[data-pinned]) {
+  --save-bar: 6rem;
+}
+
+:root:has(.save-bar[data-pinned]) .page {
+  padding-bottom: 8rem;
+}
+
+/* Results */
+.best-dates-list,
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.best-date,
+.people li {
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-4);
+}
+
+.best-date {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.best-date-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.best-date h3 {
+  font-size: 1rem;
+}
+
+.best-date:first-child h3 {
+  font-size: var(--size-h3);
+}
+
+.who {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--size-small);
+}
+
+.who > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.who dt {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.who summary {
+  cursor: pointer;
+}
+
+.final-date .who dt {
+  color: inherit;
+}
+
+.final-date-when {
+  font: 400 var(--size-h1) / 1.1 var(--font-heading);
+  text-wrap: balance;
+}
+
+.heat-count {
+  font-size: var(--size-caption);
+}
+
+.day[aria-pressed="true"] .tile[data-heat] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.overview-detail {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* People */
+.people li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.person {
+  min-width: 0;
+}
+
+.person-name {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.people .button {
+  flex: none;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Toast */
+.toast-region {
+  position: fixed;
+  z-index: 2;
+  inset: auto var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  max-width: 100%;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: var(--size-small);
+  font-weight: 500;
+  box-shadow: var(--shadow-raised);
+  animation: toast-out var(--medium) ease 5s forwards;
+  transition:
+    opacity var(--medium) var(--ease-out),
+    transform var(--medium) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
