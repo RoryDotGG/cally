@@ -2,16 +2,19 @@ import { exports } from "cloudflare:workers";
 import { expect } from "vitest";
 import type { CreateEventInput, ErrorBody, EventView, Joined } from "../shared/contract.ts";
 
-type Options = { token?: string; body?: unknown; ip?: string };
+type Options = { token?: string; body?: unknown; ip?: string; scheme?: "http" | "https" };
 
 /** Sends a request to the Worker. Each has its own IP unless given one, to stay under the limit. */
 export function call(method: string, path: string, options: Options = {}): Promise<Response> {
-  const { token, body, ip = crypto.randomUUID() } = options;
-  const headers = new Headers({ "CF-Connecting-IP": ip });
+  const { token, body, ip = crypto.randomUUID(), scheme = "https" } = options;
+  const headers = new Headers({
+    "CF-Connecting-IP": ip,
+    "CF-Visitor": JSON.stringify({ scheme }),
+  });
   if (token !== undefined) headers.set("Authorization", `Bearer ${token}`);
   const init: RequestInit = { method, headers };
   if (body !== undefined) init.body = typeof body === "string" ? body : JSON.stringify(body);
-  return exports.default.fetch(`https://cally.test${path}`, init);
+  return exports.default.fetch(`${scheme}://cally.test${path}`, { ...init, redirect: "manual" });
 }
 
 export async function expectError(

@@ -43,3 +43,28 @@ it.each(["/e/nope", "/e/", "/e/a/b"])("serves the app at %s as not found", async
   expect(page).toMatch(/<title>Cally\b/);
   expect(page).toContain("noindex");
 });
+
+it.each([
+  ["GET", "/"],
+  ["GET", "/new?from=chat"],
+  ["GET", "/e/abc"],
+  ["POST", "/api/events"],
+])("sends http to https for %s %s", async (method, path) => {
+  const response = await call(method, path, { scheme: "http" });
+  expect(response.status).toBe(308);
+  expect(response.headers.get("Location")).toBe(`https://cally.test${path}`);
+});
+
+it.each(["/", "/new", "/nowhere", "/api/nowhere"])(
+  "asks for https from now on at %s",
+  async (path) => {
+    const { headers } = await call("GET", path);
+    expect(headers.get("Strict-Transport-Security")).toBe("max-age=31536000");
+  },
+);
+
+it("answers an unknown API path as the API, not with the app", async () => {
+  const response = await call("GET", "/api/nowhere");
+  expect(response.status).toBe(404);
+  expect(await response.json()).toMatchObject({ error: { code: "not_found" } });
+});

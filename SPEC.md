@@ -112,6 +112,8 @@ JSON, under `/api`. Auth is `Authorization: Bearer <token>`. Errors use `ErrorBo
 the event's title and host, safely escaped, and marks the page `noindex`. Responses set
 `Referrer-Policy: no-referrer` and a sensible Content Security Policy.
 
+On Cloudflare, plain `http` requests are redirected to `https`, and browsers are told to remember it.
+
 ## Not in v1
 
 Accounts, lasting groups, email or push notifications, calendar sync or export, exact clock times, time

@@ -8,13 +8,26 @@ import { eventPage } from "./page.ts";
 const app = new Hono<App>({ strict: false });
 
 app.use(async (c, next) => {
+  // Set by Cloudflare's network, so local servers, which have no https, are left alone.
+  if (/"scheme":\s*"http"/.test(c.req.header("CF-Visitor") ?? "")) {
+    const url = new URL(c.req.url);
+    url.protocol = "https:";
+    return c.redirect(url.href, 308);
+  }
   await next();
+  c.res.headers.set("Strict-Transport-Security", "max-age=31536000");
   c.res.headers.set("Referrer-Policy", "no-referrer");
   c.res.headers.set("X-Content-Type-Options", "nosniff");
 });
 
 app.route("/api", api);
+app.all("/api/*", (c) => c.notFound()); // Otherwise the app below would answer.
 app.on("GET", ["/e/:id", "/e/*"], eventPage);
+
+app.get("*", async (c) => {
+  const page = await c.env.ASSETS.fetch(c.req.raw);
+  return new Response(page.body, page); // A copy, because fetched headers cannot be changed.
+});
 
 app.notFound((c) => errorResponse(c, new ApiError("not_found", "Not found.")));
 
