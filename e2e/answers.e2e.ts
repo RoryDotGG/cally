@@ -28,7 +28,7 @@ test("day parts: one tap on the day sets all three, then one part is changed", a
   await page.goto(`/e/${host.eventId}`);
   await page.getByLabel("Your name").fill("Ana");
   await choose(page, "Free");
-  await page.getByRole("button", { name: `${dayName(SAT)}, all day` }).click();
+  await page.getByRole("button", { name: "Sat 9 Jan, all day" }).click();
   await choose(page, "Busy");
   await slot(page, SAT, "afternoon").click();
   await expectSlot(page, "free", SAT, "morning");
@@ -103,6 +103,7 @@ test("joining, painting and saving works with the keyboard alone", async ({ page
     }
     throw new Error(`Tab never reached ${target}`);
   };
+  await page.getByLabel("Your name").waitFor();
   await tabTo(page.getByLabel("Your name"));
   await page.keyboard.type("Ana");
   await tabTo(page.getByRole("radio", { name: "Free" }));
@@ -179,6 +180,17 @@ test("a save still works when the host has just removed one of the dates", async
   expect(patch.status()).toBe(200);
   await save(page);
   await expect(slot(page, NEXT_SAT)).toHaveCount(0);
+  await expect(page.getByText(/taken away Sat 16 Jan/)).toBeVisible();
+});
+
+test("joining shows who else joined since the page was opened", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await page.goto(`/e/${host.eventId}`);
+  await page.getByLabel("Your name").fill("Ben");
+  await join(page.request, host.eventId, "Ana", { [SAT]: "free" });
+  await slot(page, SAT).click();
+  await save(page);
+  await expect(bestDates(page).first()).toContainText("2 of 3 can come");
 });
 
 test("a date made final mid-edit stops the save and explains why", async ({ page }) => {
