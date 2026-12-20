@@ -326,7 +326,7 @@ legend.field-label {
   gap: var(--space-1);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--surface-muted);
+  background: #ececec;
   color: var(--text);
   font-size: var(--size-caption);
   font-weight: 500;
@@ -610,7 +610,7 @@ legend.field-label {
 .day .tile {
   width: 100%;
   height: 100%;
-  gap: 3px;
+  gap: 4px;
   font-size: 0.9375rem;
   font-weight: 500;
   transition: transform var(--fast) var(--ease-out);
@@ -635,7 +635,7 @@ legend.field-label {
 .day-today {
   text-decoration: underline;
   text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+  text-underline-offset: 1px;
 }
 
 @media (hover: hover) and (pointer: fine) {
