@@ -55,28 +55,21 @@
 }
 
 /* My answers */
-.brush {
+.mark-all {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.mark-all .button {
+  padding-inline: var(--space-1);
 }
 
 @media (max-width: 30rem) {
-  .brush .segmented-face {
+  .mark-all .button {
     flex-direction: column;
     gap: var(--space-1);
-    padding-block: var(--space-2);
   }
-}
-
-.brush-help {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.brush-help .button {
-  flex: none;
 }
 
 .parts-table th[scope="row"] {

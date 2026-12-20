@@ -1,9 +1,9 @@
 import {
   bestDates,
-  choose,
   dayName,
   expect,
   expectSlot,
+  mark,
   save,
   slot,
   test,
@@ -37,7 +37,6 @@ test("a host and two friends settle on the date that suits everyone", async ({ p
   await expect(host.getByText("Flat 3")).toBeVisible();
   await expectSlot(host, "unanswered", SAT);
 
-  await choose(host, "Free");
   for (const date of [SAT, SUN, NEXT_SAT]) await slot(host, date).click();
   await expect(host.getByText("Unsaved changes")).toBeVisible();
   await save(host);
@@ -48,22 +47,17 @@ test("a host and two friends settle on the date that suits everyone", async ({ p
   const ana = await person();
   await ana.goto(link);
   await ana.getByLabel("Your name").fill("Ana");
-  await choose(ana, "Free");
-  await slot(ana, SAT).click();
-  await choose(ana, "Maybe");
-  await slot(ana, SUN).click();
-  await choose(ana, "Busy");
-  await slot(ana, NEXT_SAT).click();
+  await mark(ana, "free", SAT);
+  await mark(ana, "maybe", SUN);
+  await mark(ana, "busy", NEXT_SAT);
   await save(ana);
 
   const ben = await person();
   await ben.goto(link);
   await ben.getByLabel("Your name").fill("Ben");
-  await choose(ben, "Busy");
-  await slot(ben, SAT).click();
-  await choose(ben, "Free");
-  await slot(ben, SUN).click();
-  await slot(ben, NEXT_SAT).click();
+  await mark(ben, "busy", SAT);
+  await mark(ben, "free", SUN);
+  await mark(ben, "free", NEXT_SAT);
   await save(ben);
 
   // Sunday suits all three. The Saturdays tie on two, so the earlier one is listed first.
@@ -89,7 +83,15 @@ test("a host and two friends settle on the date that suits everyone", async ({ p
   await ana.reload();
   await expect(ana.getByRole("region", { name: "Final date" })).toBeHidden();
   await expectSlot(ana, "maybe", SUN);
-  await choose(ana, "Free");
-  await slot(ana, SUN).click();
+  await mark(ana, "free", SUN);
   await save(ana);
+});
+
+test("the example on the home page answers to taps", async ({ page }) => {
+  await page.goto("/");
+  const day = slot(page, "2027-02-12");
+  for (const state of ["free", "maybe", "busy", "unanswered"] as const) {
+    await day.click();
+    await expectSlot(page, state, "2027-02-12");
+  }
 });

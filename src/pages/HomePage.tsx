@@ -1,19 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Answer, Answers } from "../../shared/contract.ts";
 import { rankWindows } from "../../shared/rank.ts";
 import { longWindow } from "../lib/dates.ts";
-import { ANSWER_WORDS, AnswerGlyph, AnswerMark } from "../ui/Answer.tsx";
+import { ANSWER_WORDS, AnswerGlyph, AnswerLegend, AnswerMark, nextAnswer } from "../ui/Answer.tsx";
 import { ButtonLink } from "../ui/Button.tsx";
 import { addDays, addMonths, monthOf, today } from "../ui/calendar.ts";
 import { MonthGrid } from "../ui/MonthGrid.tsx";
-import { Segmented } from "../ui/Segmented.tsx";
 import { Card, Page } from "../ui/Surface.tsx";
-
-const BRUSHES = (["free", "maybe", "busy"] as const).map((value) => ({
-  value,
-  label: ANSWER_WORDS[value],
-  icon: <AnswerMark answer={value} />,
-}));
+import { applyChanges } from "./event/draft.ts";
 
 // Two weeks next month, so the example never goes out of date.
 const month = addMonths(monthOf(today()), 1);
@@ -37,19 +31,28 @@ const FRIENDS = [
 
 /** The real calendar and the real ranking, with three made-up friends. */
 function Example() {
-  const [brush, setBrush] = useState<Answer>("free");
   const [mine, setMine] = useState(() => answersFrom("bbfm..bb......"));
+  const painting = useRef<Answer | null>(null);
 
   const people = [...FRIENDS, { id: "You", answers: mine }];
   const [best] = rankWindows({ dates, granularity: "day", duration: null }, people);
+
+  function paint(date: string, isStart: boolean) {
+    // A drag carries the first day's new answer to the rest.
+    if (isStart) painting.current = nextAnswer(mine[date]);
+    const answer = painting.current;
+    setMine((old) => applyChanges(old, { [date]: answer }));
+  }
 
   return (
     <Card as="section" className="example" aria-labelledby="example-title">
       <div>
         <h2 id="example-title">Dinner at Maya’s</h2>
-        <p className="field-hint">An example. Mark a few days and watch the best date move.</p>
+        <p className="field-hint">
+          An example. Tap a day to change your answer and watch the best date move.
+        </p>
       </div>
-      <Segmented label="Mark as" options={BRUSHES} value={brush} onChange={setBrush} />
+      <AnswerLegend />
       <MonthGrid
         months={[month]}
         label="Your answers"
@@ -62,7 +65,7 @@ function Example() {
             children: <AnswerGlyph answer={look} />,
           };
         }}
-        onPaint={(date) => setMine((old) => ({ ...old, [date]: brush }))}
+        onPaint={paint}
       />
       {best && (
         <div className="example-best">

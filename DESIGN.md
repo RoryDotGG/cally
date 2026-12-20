@@ -95,10 +95,12 @@ grid and the results.
 
 ### Painting
 
-Choose an answer in a segmented control with the marks in it, then tap or drag. On touch a sideways
-drag paints and an up or down drag scrolls the page. Once a sideways drag has begun it can move in any
-direction. Arrow keys move, Space or Enter paints, Shift with an arrow paints along the way, and the
-calendar is one Tab stop.
+There is no mode to choose first. A tap moves a day on: free, maybe, busy, not answered. A drag gives
+the first day its next answer and carries that to the rest. The row of buttons above, with the marks in
+them, sets every date at once and doubles as the key. On touch a sideways drag paints and an up or down
+drag scrolls the page. Once a sideways drag has begun it can move in any direction. Arrow keys move,
+Space or Enter does what a tap does, Shift with an arrow paints along the way, and the calendar is one
+Tab stop.
 
 Three 44px targets do not fit in a 45px day. Day parts therefore use a table with a row for each date
 and columns for the day, morning, afternoon and evening.
