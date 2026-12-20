@@ -92,14 +92,19 @@ test("set all, then clear one answer", async ({ page }) => {
   expect(participants[0]?.answers).toEqual({ [SAT]: "free", [NEXT_SAT]: "free" });
 });
 
-test("joining, painting and saving works with the keyboard alone", async ({ page }) => {
+test("joining, painting and saving works with the keyboard alone", async ({
+  page,
+  browserName,
+}) => {
+  // Safari only tabs to buttons and radios with Option held, unless a system setting is on.
+  const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
   const host = await createEvent(page.request);
   await page.goto(`/e/${host.eventId}`);
   const focused = () => page.locator(":focus");
   const tabTo = async (target: Locator) => {
     for (let i = 0; i < 60; i += 1) {
       if ((await focused().and(target).count()) === 1) return;
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tab);
     }
     throw new Error(`Tab never reached ${target}`);
   };
@@ -123,6 +128,15 @@ test("joining, painting and saving works with the keyboard alone", async ({ page
     name: "Ana",
     answers: { [SAT]: "maybe", [SUN]: "maybe" },
   });
+});
+
+test("Enter after the name moves on to the dates instead of joining empty", async ({ page }) => {
+  const host = await createEvent(page.request);
+  await page.goto(`/e/${host.eventId}`);
+  await page.getByLabel("Your name").fill("Ana");
+  await page.keyboard.press("Enter");
+  await expect(slot(page, SAT)).toBeFocused();
+  expect((await view(page.request, host.eventId)).participants).toHaveLength(1);
 });
 
 test("a taken name is refused and nothing painted is lost", async ({ page }) => {
