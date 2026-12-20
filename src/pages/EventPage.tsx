@@ -133,7 +133,7 @@ function Ready({ eventId, state, store }: ReadyProps) {
     return problem;
   }
 
-  const share = <ShareGroup eventId={eventId} title={event.title} />;
+  const share = <ShareGroup eventId={eventId} title={event.title} isFinal={isFinal} />;
   // Nothing else matters until somebody else has the link.
   const shareFirst = view.participants.length === 1 && me !== null && !isFinal;
   return (

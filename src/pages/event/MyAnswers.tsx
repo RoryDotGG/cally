@@ -1,5 +1,5 @@
 import { type SubmitEvent, useEffect, useRef, useState } from "react";
-import type { Answer, SlotKey } from "../../../shared/contract.ts";
+import { type Answer, LIMITS, participantName, type SlotKey } from "../../../shared/contract.ts";
 import type { RankedWindow } from "../../../shared/rank.ts";
 import { shortWindow } from "../../lib/dates.ts";
 import { ANSWER_WORDS, AnswerGlyph, AnswerMark } from "../../ui/Answer.tsx";
@@ -55,7 +55,7 @@ export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) 
 
   function handleSubmit(submit: SubmitEvent<HTMLFormElement>) {
     submit.preventDefault();
-    if (!name.trim()) {
+    if (!participantName.safeParse(name).success) {
       setMissingName(true);
       nameInput.current?.focus();
       return;
@@ -75,7 +75,7 @@ export function MyAnswers({ state, store, slots, dirty, best }: MyAnswersProps) 
               {...control}
               ref={nameInput}
               value={name}
-              maxLength={40}
+              maxLength={LIMITS.name}
               autoComplete="given-name"
               enterKeyHint="done"
               onChange={(change) => {

@@ -28,6 +28,7 @@ export function FinalDate({ window, nameOf, onReopen, busy }: FinalDateProps) {
           : `${canCome(window)} of ${total(window)} said they can come.`}
       </p>
       <Who window={window} nameOf={nameOf} />
+      {!onReopen && <p>Answers are closed unless the host reopens the event.</p>}
       {onReopen && (
         <div>
           <Button busy={busy} onClick={async () => setError((await onReopen())?.message ?? "")}>

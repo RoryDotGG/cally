@@ -2,16 +2,22 @@ import { groupLink, isRemembered, privateLink } from "../../lib/identity.ts";
 import { CopyField } from "../../ui/CopyField.tsx";
 import { Notice } from "../../ui/Surface.tsx";
 
-export function ShareGroup({ eventId, title }: { eventId: string; title: string }) {
+type ShareGroupProps = { eventId: string; title: string; isFinal: boolean };
+
+export function ShareGroup({ eventId, title, isFinal }: ShareGroupProps) {
   return (
     <section aria-labelledby="share" className="stack">
       <h2 id="share" tabIndex={-1}>
-        Invite friends
+        {isFinal ? "Share the date" : "Invite friends"}
       </h2>
       <CopyField
         kind="group"
         label="Group link"
-        description="For your friends. Anyone with it can see the event and join."
+        description={
+          isFinal
+            ? "For your friends. Anyone with it can see the event."
+            : "For your friends. Anyone with it can see the event and join."
+        }
         url={groupLink(eventId)}
         shareTitle={title}
       />
