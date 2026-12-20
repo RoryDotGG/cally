@@ -6,6 +6,8 @@
 
 html {
   color-scheme: light;
+  /* A page with a bar pinned to the bottom sets --save-bar, so focus never hides behind it. */
+  scroll-padding-bottom: var(--save-bar, 0px);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
