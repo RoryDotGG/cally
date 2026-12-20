@@ -10,13 +10,10 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 
 /** "Sat 9 Jan" */
 export const shortDate = format({ weekday: "short", day: "numeric", month: "short" });
-/** "Saturday 9 January 2027" */
-export const longDate = format({
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
+const weekday = format({ weekday: "long" });
+const dayMonthYear = format({ day: "numeric", month: "long", year: "numeric" });
+/** "Saturday 9 January 2027" (the built-in format adds a comma, which reads badly in a label) */
+export const longDate = (date: string) => `${weekday(date)} ${dayMonthYear(date)}`;
 
 export function splitSlot(slot: SlotKey): { date: string; part: string | null } {
   const [date = slot, part = null] = slot.split("/");
@@ -27,13 +24,13 @@ const describe = (slots: SlotKey[], name: (date: string) => string): string => {
   const [first, last] = [slots[0], slots.at(-1)];
   if (!first || !last) return "";
   const { date, part } = splitSlot(first);
-  if (part) return `${name(date)}, ${part}`;
+  if (part) return `${name(date)} ${part}`;
   return first === last ? name(date) : `${name(date)} to ${name(last)}`;
 };
 
-/** "Sat 9 Jan, evening" or "Sat 9 Jan to Sun 10 Jan" */
+/** "Sat 9 Jan evening" or "Sat 9 Jan to Sun 10 Jan" */
 export const shortWindow = (slots: SlotKey[]) => describe(slots, shortDate);
-/** "Saturday 9 January 2027, evening" */
+/** "Saturday 9 January 2027 evening" */
 export const longWindow = (slots: SlotKey[]) => describe(slots, longDate);
 
 export const PART_LABELS: Record<Part, string> = {
