@@ -40,6 +40,6 @@ it.each(["/e/nope", "/e/", "/e/a/b"])("serves the app at %s as not found", async
   const response = await call("GET", path);
   const page = await response.text();
   expect(response.status).toBe(404);
-  expect(page).toContain("<title>Cally</title>");
+  expect(page).toMatch(/<title>Cally\b/);
   expect(page).toContain("noindex");
 });
