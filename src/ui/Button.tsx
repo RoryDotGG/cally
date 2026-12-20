@@ -18,6 +18,8 @@ export function Button({
   ...rest
 }: ButtonProps) {
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
+    // Safari does not focus a clicked button, so a dialog would have nowhere to return focus to.
+    event.currentTarget.focus({ preventScroll: true });
     if (busy) event.preventDefault();
     else onClick?.(event);
   }

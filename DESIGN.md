@@ -56,7 +56,7 @@ Light theme only. In forced colours mode the glyphs, dashed borders and words ca
   shadow, apart from the selected segment.
 - One column up to 768px. Forms are at most 680px wide, pages 1200px.
 - On phones the page gutter is 8px and card padding 16px. That is what lets seven 44px days fit across
-  a 360px screen.
+  a 360px screen. Dialogs use the same two figures, because the edit form has a calendar in it.
 - Every control is at least 44px by 44px. Calendar cells touch, and the gap is drawn inside them, so a
   drag never falls between two days.
 
