@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "db:local": "wrangler d1 migrations apply DB --local",
     "types": "wrangler types",
-    "typecheck": "npm run types && tsc -p tsconfig.app.json && tsc -p tsconfig.worker.json",
+    "typecheck": "npm run types && tsc -p tsconfig.app.json && tsc -p tsconfig.worker.json && tsc -p e2e/tsconfig.json",
     "lint": "oxlint",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
