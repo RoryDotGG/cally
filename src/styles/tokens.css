@@ -1,31 +1,37 @@
 /* Cally design tokens. DESIGN.md explains each one and records the contrast figures. */
 :root {
-  /* Ink and surfaces */
-  --ink: #000000;
-  --ink-hover: #292929;
-  --text: #292929;
-  --text-secondary: #595959;
-  --text-faint: #6b6b6b;
+  /* Ink and surfaces: warm neutrals, so the page reads as paper rather than a screen */
+  --ink: #1c1917;
+  --text: #2e2a26;
+  --text-secondary: #5e574f;
+  --text-faint: #6e665d;
   --surface: #ffffff;
-  --surface-muted: #f4f4f4;
-  --line: #e5e5e5;
-  --line-control: #858585;
+  --surface-muted: #f7f2e9;
+  --line: #ebe4d8;
+  --line-control: #8a8178;
+  --line-soft: #d9d0c2;
   --focus: var(--ink);
 
-  /* Answers */
-  --free: #1a1a1a;
-  --maybe-light: #f4f4f4;
-  --maybe-dark: #d0d0d0;
-  --busy: #ececec;
-  --busy-line: #a3a3a3;
+  /* Answers: green go, amber not sure, rose no */
+  --free: #1f7a45;
+  --free-hover: #17613a;
+  --maybe-light: #fde9b8;
+  --maybe-dark: #f5d27a;
+  --maybe-line: #9a6a00;
+  --busy: #f9deda;
+  --busy-line: #c98b82;
+  --busy-text: #8a3b32;
 
   /* How many people can come: 0 nobody, 5 everybody */
   --heat-0: #ffffff;
-  --heat-1: #ececec;
-  --heat-2: #d0d0d0;
-  --heat-3: #a3a3a3;
-  --heat-4: #595959;
-  --heat-5: #000000;
+  --heat-1: #e4f2e7;
+  --heat-2: #bfe2c9;
+  --heat-3: #7cc493;
+  --heat-4: #2a7d4f;
+  --heat-5: #14532d;
+
+  /* The chosen date */
+  --final: #14532d;
 
   /* Type */
   --font-heading: "Cal Sans", "Inter Variable", sans-serif;

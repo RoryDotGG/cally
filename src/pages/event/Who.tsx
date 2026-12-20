@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode, useState } from "react";
 import type { RankedWindow } from "../../../shared/rank.ts";
 import { ANSWER_WORDS, type AnswerLook, AnswerMark } from "../../ui/Answer.tsx";
+import { Avatar } from "../../ui/Avatar.tsx";
 import { Button } from "../../ui/Button.tsx";
 
 const ROWS = [
@@ -25,8 +26,11 @@ export function Who({ window, nameOf }: { window: RankedWindow; nameOf: (id: str
       {ROWS.filter(([state]) => window[state].length > 0).map(([state, look]) => {
         const names = window[state].map((id, index) => (
           <Fragment key={id}>
-            {index > 0 && ", "}
-            <bdi>{nameOf(id)}</bdi>
+            {index > 0 && <span className="visually-hidden">, </span>}
+            <span className="who-name">
+              <Avatar seed={id} size={20} />
+              <bdi>{nameOf(id)}</bdi>
+            </span>
           </Fragment>
         ));
         return (

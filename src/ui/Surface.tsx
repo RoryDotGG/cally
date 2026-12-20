@@ -35,8 +35,8 @@ export function Notice({ tone = "polite", children }: NoticeProps) {
 }
 
 type PageProps = {
-  /** `narrow` (680px) for forms and reading, `wide` (1200px) otherwise. */
-  width?: "narrow" | "wide";
+  /** `narrow` (680px) for forms and reading, `medium` (1024px) for the event, `wide` (1200px) otherwise. */
+  width?: "narrow" | "medium" | "wide";
   headerAction?: ReactNode;
   children: ReactNode;
 };

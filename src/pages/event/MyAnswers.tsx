@@ -81,7 +81,7 @@ export function MyAnswers({ state, store, slots, dirty }: MyAnswersProps) {
   }
 
   return (
-    <Card as="section" aria-labelledby="my-answers">
+    <Card as="section" aria-labelledby="my-answers" className="event-answers">
       <form className="stack" onSubmit={(submit) => void handleSubmit(submit)} noValidate>
         <h2 id="my-answers" tabIndex={-1} ref={heading}>
           {me ? "Your answers" : "When can you make it?"}

@@ -65,9 +65,9 @@ export const KeyIcon = () => (
 /** Four days, one of them the day. */
 export const CallyMark = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-    <rect x="1" y="1" width="10" height="10" rx="3" fill="#d0d0d0" />
-    <rect x="13" y="1" width="10" height="10" rx="3" fill="#d0d0d0" />
-    <rect x="1" y="13" width="10" height="10" rx="3" fill="#d0d0d0" />
-    <rect x="13" y="13" width="10" height="10" rx="3" fill="#000" />
+    <rect x="1" y="1" width="10" height="10" rx="3" fill="#d9d0c2" />
+    <rect x="13" y="1" width="10" height="10" rx="3" fill="#d9d0c2" />
+    <rect x="1" y="13" width="10" height="10" rx="3" fill="#d9d0c2" />
+    <rect x="13" y="13" width="10" height="10" rx="3" fill="#1f7a45" />
   </svg>
 );
