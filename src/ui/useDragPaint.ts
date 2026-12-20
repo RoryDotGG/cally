@@ -10,8 +10,13 @@ const SLOP = 8;
 const SAMPLE = 12;
 
 function keyAt(surface: Element, x: number, y: number): string | undefined {
-  const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-paint]");
-  return hit && surface.contains(hit) ? hit.dataset["paint"] : undefined;
+  // Looks through whatever is on top: the first day painted can bring up the save bar mid-drag.
+  for (const hit of document.elementsFromPoint(x, y)) {
+    if (!surface.contains(hit)) continue;
+    const slot = hit.closest<HTMLElement>("[data-paint]");
+    return slot && surface.contains(slot) ? slot.dataset["paint"] : undefined;
+  }
+  return undefined;
 }
 
 /**
